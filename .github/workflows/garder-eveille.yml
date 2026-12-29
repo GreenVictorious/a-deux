@@ -1,0 +1,25 @@
+# Un projet Supabase gratuit s'endort après une semaine sans activité. Quelques visites par jour l'évitent, sans garantie de Supabase.
+name: Garder la base éveillée
+on:
+  schedule:
+    - cron: '23 5,17 * * *'
+  workflow_dispatch:
+permissions:
+  actions: write
+jobs:
+  visite:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          if [ -z "$REF" ]; then echo "Supabase n'est pas encore configuré."; exit 0; fi
+          for i in 1 2 3; do
+            curl --fail --silent --show-error --retry 4 --retry-delay 20 --retry-all-errors "https://$REF.supabase.co/functions/v1/api/v1/sante"
+            sleep 5
+          done
+      - name: Rester programmé
+        # Dans un dépôt public, GitHub suspend les visites programmées après 60 jours sans changement. Les réactiver remet le compteur à zéro.
+        run: gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/garder-eveille.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

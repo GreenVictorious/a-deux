@@ -1,0 +1,111 @@
+# Guide de mise en service
+
+Comptez vingt minutes, une seule fois. Deux comptes gratuits, GitHub et Supabase, **aucune carte bancaire**. Tout se fait dans le navigateur, même au téléphone.
+
+Ce dépôt est public : son code se lit, pas votre carnet. Vos données vivent dans Supabase, derrière vos deux comptes. N’écrivez jamais de mot de passe, d’adresse ou de nom d’invité dans un fichier du dépôt.
+
+## 1. Le site, sur GitHub
+
+Dans [Settings, Pages](https://github.com/GreenVictorious/a-deux/settings/pages), sous « Build and deployment », choisissez **GitHub Actions** comme source. Rien d’autre.
+
+L’adresse sera https://greenvictorious.github.io/a-deux/
+
+## 2. La base, sur Supabase
+
+1. Sur [supabase.com/dashboard](https://supabase.com/dashboard), créez une organisation **Free**, puis un projet. Région : Paris ou Francfort. Copiez le mot de passe de base proposé.
+2. Notez la **référence du projet** : la suite de lettres dans l’adresse, après `/project/`.
+3. Dans [Access Tokens](https://supabase.com/dashboard/account/tokens), créez un jeton nommé « À deux ». Il ne s’affiche qu’une fois.
+
+## 3. Relier les deux
+
+Dans [Settings, Secrets and variables, Actions](https://github.com/GreenVictorious/a-deux/settings/secrets/actions), « New repository secret », quatre fois :
+
+| Nom | Valeur |
+| --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | le jeton Supabase |
+| `SUPABASE_PROJECT_REF` | la référence du projet |
+| `SUPABASE_DB_PASSWORD` | le mot de passe de la base |
+| `CODE_INSTALLATION` | une phrase à vous, douze caractères au moins, difficile à deviner |
+
+GitHub les chiffre et ne les montre plus, même à vous. Ils ne vont jamais dans une conversation ni dans le code.
+
+## 4. Mettre en ligne
+
+Dans [Actions, « Mettre en ligne »](https://github.com/GreenVictorious/a-deux/actions/workflows/mettre-en-ligne.yml), touchez « Run workflow ». Quelques minutes plus tard, l’adresse fonctionne. L’étape « Base, connexion et fonctions » se termine par cinq contrôles, dont « sans connexion, la base ne montre rien ».
+
+Tout le monde peut ouvrir l’adresse et voir l’écran de connexion ou la démonstration. Personne ne peut créer de compte sans votre lien. Ouvrez votre accès tout de suite après la mise en ligne.
+
+## 5. Le premier accès, puis Rebecca
+
+1. Ouvrez l’adresse, touchez « J’ai un code », entrez la phrase de `CODE_INSTALLATION`, choisissez **Laurent**, une adresse et un mot de passe. Ce code ne sert qu’une fois.
+2. Répondez aux quelques questions, ou touchez « Plus tard ».
+3. Plus, Réglages, **Inviter Rebecca**, « Envoyer ». Le lien vaut sept jours et une seule utilisation.
+4. Rebecca l’ouvre, choisit son adresse et son mot de passe : elle arrive sur le même carnet.
+5. Pour vérifier : que l’un ajoute une idée avec le bouton rond. Elle apparaît chez l’autre sans recharger.
+
+## 6. L’icône sur chaque téléphone
+
+- **Android, Chrome** : Plus, Réglages, « Installer l’application ». Ou menu ⋮, « Installer l’application ».
+- **iPhone, Safari** : bouton Partager, « Sur l’écran d’accueil ». Ouvrez ensuite l’icône et connectez-vous une fois.
+
+## 7. L’assistant
+
+Suivez [ASSISTANTS.md](ASSISTANTS.md).
+
+## Au quotidien
+
+- **Sauvegarder** : une fois par mois, Plus, Réglages, « Sauvegarder ». L’archive contient tout le carnet, des tableaux CSV et les fichiers. Rangez-la dans un endroit privé. Le plan gratuit de Supabase ne fait pas de sauvegarde à votre place.
+- **Restaurer** : même endroit, « Restaurer ». L’app montre d’abord ce qui va changer. Vous pouvez ne remettre que ce qui manque, ou revenir à l’état sauvegardé.
+- **Mot de passe oublié** : depuis l’autre téléphone, Plus, Réglages, « Lien de secours ».
+- **Téléphone perdu** : créez un « Lien de secours » depuis l’autre téléphone et choisissez un nouveau mot de passe. Le téléphone perdu est déconnecté en une heure au plus. Ce qu’il avait déjà gardé pour marcher sans réseau y reste, derrière son écran verrouillé : effacez-le aussi à distance avec Google ou Apple.
+- **Mettre à jour** : chaque envoi sur `main` vérifie, met la base à niveau et publie. L’app propose alors la nouvelle version.
+
+## Rester à 0 €
+
+Trois réflexes suffisent :
+
+1. **N’enregistrez aucune carte bancaire**, dans aucun des deux comptes. Si l’on vous en demande une, arrêtez-vous : ce n’est pas la bonne formule.
+2. Dans Supabase, choisissez l’organisation **Free**, réservée à ce carnet. La limite de fichiers se compte pour toute l’organisation.
+3. Laissez le dépôt public. Privé, GitHub Pages devient payant ; il faudrait alors passer par Cloudflare (plus bas).
+
+| Service | Formule | Coût | Quand la limite est atteinte |
+| --- | --- | --- | --- |
+| [Supabase](https://supabase.com/pricing) | Free : 500 Mo de données, 1 Go de fichiers, 5 Go de trafic par mois, deux projets | 0 € | Délai de grâce, puis [le service est suspendu](https://supabase.com/docs/guides/platform/billing-faq), sans facture ni perte de données |
+| [GitHub](https://docs.github.com/en/billing/concepts/product-billing/github-actions), dépôt public | Free | 0 € | Automatisations gratuites. [Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) : 100 Go de trafic par mois, très au-delà de deux personnes |
+| Recherche web Tavily | **Inutile pour démarrer** | 0 € | Sans clé, l’app prépare la recherche à ouvrir dans votre navigateur |
+| Claude ou ChatGPT | Votre abonnement actuel | inchangé | L’app n’appelle aucune IA |
+
+Relu dans la documentation officielle le 29 décembre 2026. Les formules peuvent changer : regardez-les en créant les comptes.
+
+Ce que l’app fait d’elle-même pour rester gratuite :
+
+- Les photos sont réduites avant l’envoi, soit en général moins de 1 Mo chacune.
+- À 900 Mo de fichiers, la base refuse les nouveaux et laisse les autres intacts. Plus, Réglages, « Place » montre où vous en êtes et efface les fichiers déjà retirés.
+- La mise en ligne s’arrête si votre organisation Supabase n’est pas gratuite, ou si elle ne peut pas le vérifier.
+- La recherche web, si vous l’activez, s’arrête à 200 par mois.
+
+Un projet Supabase gratuit s’endort après une semaine sans activité. « Garder la base éveillée » lui rend visite deux fois par jour. Supabase ne le garantit pas : si le projet s’endort quand même, « Restore project » le réveille sans rien perdre.
+
+## Si quelque chose bloque
+
+| Ce que vous voyez | Quoi faire |
+| --- | --- |
+| « Il manque : … » dans GitHub | Le secret nommé est absent ou mal orthographié |
+| « Dernier réglage avant la mise en ligne » | L’étape 1 n’est pas faite : Settings, Pages, « GitHub Actions » |
+| « les assistants trouvent où se connecter » échoue | Supabase, Authentication, OAuth Server : activez-le, autorisez l’enregistrement dynamique, chemin `/oauth/consent/`. Puis relancez |
+| « à régler », en haut de l’app | Vous avez modifié la même chose tous les deux. Touchez-le pour choisir |
+| « Plus de place gratuite » | Retirez des fichiers, puis Plus, Réglages, « Place », « Libérer » |
+| « Laissez ouvert » | Le téléphone n’a plus de place. Gardez l’app ouverte jusqu’à « Enregistré » |
+| Le projet Supabase est en pause | Tableau de bord Supabase, « Restore project » |
+
+Relancer la mise en ligne est toujours sans risque : elle reprend là où elle s’était arrêtée.
+
+Depuis un ordinateur, sans GitHub Actions : copiez `.env.example` en `.env.deploiement`, remplissez-le, puis :
+
+```bash
+npm run fonctions && npm run deployer
+```
+
+## Plus tard, si vous voulez un dépôt privé
+
+GitHub Pages demande alors un abonnement. [Cloudflare Pages](https://developers.cloudflare.com/pages/functions/pricing/) reste gratuit : créez-y un compte, puis un jeton avec la seule permission « Account, Cloudflare Pages, Edit ». Ajoutez les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` avant de rendre le dépôt privé. L’adresse change : réinstallez l’icône et reliez à nouveau l’assistant.
