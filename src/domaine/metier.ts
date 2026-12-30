@@ -32,6 +32,9 @@ export const PLANCHES_DEPART: (Donnees<'planche'> & { modele: string })[] = [
   { modele: 'epure', nom: 'Réception épurée', ambiance: 'Peu de choses, très bien choisies. Du blanc, de la pierre, une branche.', palette: ['#17191C', '#7B8288', '#C9CDC9', '#EFEFEA', '#9FB3A5'], typo: 'moderne', motif: 'aucun', matieres: 'Béton ciré, verre, coton blanc', fleurs: 'Une branche par table', lumiere: 'Rasante, chaude, indirecte', tables: 'Lignes droites, vaisselle blanche' },
 ];
 
+/** Proposée dans « Notre style », jamais ajoutée d'office. */
+export const PLANCHE_NOEL: Donnees<'planche'> & { modele: string } = { modele: 'noel-princier', nom: 'Noël princier', ambiance: 'Un soir d’hiver dans une demeure de conte : velours sapin, or patiné, rubans bordeaux, et des bougies partout.', palette: ['#0F3328', '#84142A', '#B98B3B', '#E6C886', '#FAFAF5'], typo: 'royale', motif: 'sapin', matieres: 'Velours, laiton doré, porcelaine blanche', fleurs: 'Branches de sapin, houx, roses rouge sombre, hellébores', lumiere: 'Bougies à toutes les hauteurs, lustres tamisés', tenues: 'Longue traîne, cape, velours et bijoux anciens', papeterie: 'Monogramme doré, cachet de cire bordeaux', tables: 'Longues tables, chemin de sapin et de baies, verres filetés d’or' };
+
 export function repartirBudget(e: Etat, plafond: number, reserve: number, priorites: string[]): Operation[] {
   const p = projet(e); const ops: Operation[] = p ? [modifier(p, { plafond, reserve, hypotheses: HYPOTHESE_REPARTITION })] : [];
   const existants = toutes(e, 'poste');

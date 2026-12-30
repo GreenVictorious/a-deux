@@ -12,6 +12,7 @@ Mis à jour le 30 décembre 2026.
 | Quotidien à deux | Avis et accords, conflits expliqués, tâches et rappels, devis, échéances, documents, rendez-vous de la semaine, historique annulable |
 | Choix | Recherche, comparaison à périmètre égal, scénarios, planches de style, épingles Pinterest et vote secret, menus, plan de table, jour J |
 | Ordinateur | Deux connexions sur le même écran et avis côte à côte, vues d’ensemble des invités, prestataires et tâches, séance « À décider », recherche au clavier, glisser-déposer, fichiers déposés ou collés |
+| Direction artistique | Mariage princier à Noël : couverture de velours sapin, papier neige, filets d’or, monogramme, guirlande et bougies, cachet de cire ; même habillage pour les PDF et l’icône ; planche « Noël princier » proposée dans Notre style |
 | Mise en service | Import, exports PDF et CSV, sauvegarde et restauration, publication automatisée, guides |
 
 ## Vérifié pour de vrai, dans l’environnement de développement
@@ -28,6 +29,8 @@ Base PostgreSQL, comptes, fichiers, temps réel et OAuth de Supabase en local ; 
 | Fichiers | 4 sur 4 | version des témoins sans budget ni notes privées, planche, traiteur, placement, archive et restauration |
 | 23 écrans, en 360, 390 et 412 px, puis 1280, 1440 et 1920 px | 12 sur 12 | aucun débordement, boutons nommés et assez grands, aucune erreur |
 
+**Habillage** : contrastes contrôlés sur 23 écrans en deux tailles, aucun défaut sur le papier ; sur le velours, calculés au point le plus clair, 4,7 au moins. Défilement à 60 images par seconde avec un processeur ralenti quatre fois.
+
 **Pinterest, pour de vrai** : lien court, lien long, tableau et épingle disparue, lus chez Pinterest par le code du serveur.
 
 Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHub Pages, installation proposée par le navigateur, ouverture sans réseau, site servi dans un sous-dossier comme sur GitHub Pages, page d’autorisation des assistants.
@@ -40,6 +43,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 - Les deux accès ont été créés, d’après Laurent.
 - **ChatGPT relié pour de vrai** par Laurent, sur ordinateur (« Plugins », « Add custom MCP server ») : une tâche demandée en conversation est arrivée dans le carnet.
 - **Synchronisation entre les deux comptes** : la tâche ajoutée par ChatGPT est arrivée chez Laurent puis chez Rebecca, d’après Laurent.
+- **Pinterest répond au serveur en ligne**, vérifié à chaque publication.
 - **Correctif du 30 décembre** : la base refusait toute fiche portant un lien (site d’un prestataire, source, démarche officielle). Trouvé en ajoutant les épingles, corrigé et mis en ligne le jour même. Un essai envoie désormais chaque champ de chaque fiche, et toutes les étapes proposées, à une vraie base.
 - Pas encore confirmés en ligne : les fichiers et photos, le travail sans réseau sur un vrai téléphone, l’icône installée. Premier retour traité : une tâche cherchée dans « À classer » n’y était pas, car elle va dans Tâches. Le carnet annonce maintenant ce que l’autre ajoute, où que l’on soit.
 

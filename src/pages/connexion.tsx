@@ -4,10 +4,11 @@ import { leTransport, useEtat } from '../donnees/carnet.ts';
 import { configure, rejoindre, sb, seConnecter } from '../donnees/supabase.ts';
 import { PROFILS, type Profil } from '../domaine/schema.ts';
 import { monProfil } from '../domaine/types.ts';
-import { Bouton, Choisir, cx, DeuxEncres, Note, Prenom } from '../ui/base.tsx';
+import { Bouton, Choisir, cx, Note, Prenom } from '../ui/base.tsx';
 import { Etiquette } from '../ui/champs.tsx';
+import { Seuil } from '../ui/parures.tsx';
 
-const Cadre = ({ children, titre }: { children: React.ReactNode; titre?: string }) => <main className="seuil"><DeuxEncres taille={64} titre="À deux" /><h1>{titre ?? 'À deux'}</h1>{children}</main>;
+const Cadre = ({ children, titre }: { children: React.ReactNode; titre?: string }) => <Seuil><h1>{titre ?? 'À deux'}</h1>{children}</Seuil>;
 
 /** Le code d'invitation voyage après le # : il n'est jamais envoyé au serveur qui héberge les pages. */
 const invitation = () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('code') ?? '';

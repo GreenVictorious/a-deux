@@ -22,7 +22,7 @@ const garder = () => { try { localStorage.setItem(CLE, JSON.stringify({ ...s!, f
 function serveur(): Serveur {
   if (s) return s;
   try { const x = JSON.parse(localStorage.getItem(CLE) ?? 'null'); if (x) { s = { ...x, fiches: new Map(x.fiches.map((f: FicheBrute) => [f.id, f])) }; return s!; } } catch { /* on repart de zéro */ }
-  s = { seq: 1, membres: [{ user_id: ID.Rebecca, profil: 'Rebecca', encre: '#C2452D', vu_seq: 0 }, { user_id: ID.Laurent, profil: 'Laurent', encre: '#2B4A9B', vu_seq: 0 }], fiches: new Map(), avis: [], devoilements: [], journal: [], operations: {}, n: 0 };
+  s = { seq: 1, membres: [{ user_id: ID.Rebecca, profil: 'Rebecca', encre: '#B3243F', vu_seq: 0 }, { user_id: ID.Laurent, profil: 'Laurent', encre: '#2B4A9B', vu_seq: 0 }], fiches: new Map(), avis: [], devoilements: [], journal: [], operations: {}, n: 0 };
   semer(s); garder(); return s;
 }
 export const recommencerDemo = () => { try { localStorage.removeItem(CLE); } catch { /* rien */ } s = null; fichiers.clear(); };

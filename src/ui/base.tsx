@@ -7,26 +7,27 @@ import type { Etat } from '../domaine/types.ts';
 import { aller, ouvrirFeuille, revenir } from './route.ts';
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
-const ENCRES: Record<Profil, string> = { Rebecca: '#C2452D', Laurent: '#2B4A9B' };
+/** Rouge baie et bleu roi. Chacun peut changer la sienne dans les réglages. */
+export const ENCRES: Record<Profil, string> = { Rebecca: '#B3243F', Laurent: '#2B4A9B' };
+/** Sur le velours, `--clair` éclaircit l'encre pour qu'elle reste lisible. */
+const surFond = (c: string) => `color-mix(in oklab, ${c}, #fff var(--clair, 0%))`;
 export const encreDe = (e: Etat, p: Profil | string | null | undefined) => (p === 'Ensemble' ? 'var(--encre)' : e.membres.find((m) => m.profil === p)?.encre ?? ENCRES[p as Profil] ?? 'var(--encre-2)');
 
-/** Deux disques d'encre. Séparés, ils discutent ; superposés, ils sont d'accord. C'est aussi le logo. */
+/** Deux disques d'encre. Séparés, ils discutent ; superposés, ils sont d'accord. */
 export function DeuxEncres({ taille = 24, etat = 'accord', gauche = true, droite = true, titre }: { taille?: number; etat?: 'loin' | 'proche' | 'accord' | 'reserve'; gauche?: boolean; droite?: boolean; titre?: string }) {
   const e = useEtat(); const d = { loin: 7.4, proche: 5.6, accord: 3.8, reserve: 3.8 }[etat];
   return (
     <svg className={cx('deux-encres', `signe-${etat}`)} width={taille * 1.5} height={taille} viewBox="0 0 36 24" role={titre ? 'img' : undefined} aria-label={titre} aria-hidden={titre ? undefined : true}>
       <g style={{ isolation: 'isolate' }}>
         {[[gauche, 'Rebecca', -d], [droite, 'Laurent', d]].map(([plein, p, x]) => (
-          <circle key={p as string} cx={18} cy={12} r={plein ? 7.4 : 6.9} style={{ transform: `translateX(${x}px)`, fill: plein ? encreDe(e, p as Profil) : 'transparent', stroke: plein ? 'none' : encreDe(e, p as Profil), strokeWidth: plein ? 0 : 1.1, strokeDasharray: plein ? undefined : '2.2 1.7', mixBlendMode: 'multiply' }} />
+          <circle key={p as string} cx={18} cy={12} r={plein ? 7.4 : 6.9} style={{ transform: `translateX(${x}px)`, fill: plein ? surFond(encreDe(e, p as Profil)) : 'transparent', stroke: plein ? 'none' : surFond(encreDe(e, p as Profil)), strokeWidth: plein ? 0 : 1.1, strokeDasharray: plein ? undefined : '2.2 1.7', mixBlendMode: 'multiply' }} />
         ))}
       </g>
       {etat === 'reserve' && <path d="M14.6 12.2l2.4 2.4 4.4-4.8" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />}
     </svg>
   );
 }
-/** Le bouton « + » : le signe des deux encres, en grand, ouvert au milieu. */
-export const SignePlus = () => { const e = useEtat(); return <svg className="signe-plus" width="82" height="56" viewBox="0 0 82 56" aria-hidden><g style={{ isolation: 'isolate' }}><circle cx="28" cy="28" r="26" fill={encreDe(e, 'Rebecca')} style={{ mixBlendMode: 'multiply' }} /><circle cx="54" cy="28" r="26" fill={encreDe(e, 'Laurent')} style={{ mixBlendMode: 'multiply' }} /></g><path d="M41 19.5v17M32.5 28h17" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></svg>; };
-export const Prenom = ({ p, main = false }: { p: string | null | undefined; main?: boolean }) => { const e = useEtat(); return <span className={cx('prenom', main && 'main')} style={{ color: encreDe(e, p) }}>{p}</span>; };
+export const Prenom = ({ p, main = false }: { p: string | null | undefined; main?: boolean }) => { const e = useEtat(); return <span className={cx('prenom', main && 'main')} style={{ color: surFond(encreDe(e, p)) }}>{p}</span>; };
 export const Initiale = ({ p }: { p: string | null | undefined }) => {
   const e = useEtat(); if (!p) return null;
   return p === 'Ensemble' ? <DeuxEncres taille={17} titre="Tous les deux" /> : <span className="initiale" style={{ color: encreDe(e, p) }} title={p}>{p[0]}</span>;
@@ -44,15 +45,15 @@ function Retour({ vers }: { vers: string }) {
   const large = useLarge(); const aCote = useContext(ACote); const racine = !vers.slice(2).includes('/'); if (large && (vers === '#/plus' || (racine && aCote === 'fixe'))) return null;
   return large && aCote && racine ? <BoutonIcone libelle="Fermer la fiche" className="fermer-fiche" onClick={() => aller(vers)}><X /></BoutonIcone> : <BoutonIcone libelle="Retour" onClick={() => (large && aCote ? aller(vers) : revenir(vers))}><ArrowLeft /></BoutonIcone>;
 }
-export function Page({ titre, surtitre, retour, actions, children, large, sansTitre }: { titre: string; surtitre?: ReactNode; retour?: string; actions?: ReactNode; children: ReactNode; large?: boolean; sansTitre?: boolean }) {
+export function Page({ titre, surtitre, retour, actions, children, large, tete }: { titre: string; surtitre?: ReactNode; retour?: string; actions?: ReactNode; children: ReactNode; large?: boolean; /** Remplace l'en-tête courant. */ tete?: ReactNode }) {
   useEffect(() => { document.title = titre === 'Aujourd’hui' ? 'À deux' : `${titre} · À deux`; }, [titre]);
   return (
     <div className={cx('page', large && 'large')}>
-      <header className="entete">
+      {tete ?? <header className="entete">
         <div className="marge">{retour && <Retour vers={retour} />}</div>
-        <div className="entete-corps">{!sansTitre && <h1>{titre}</h1>}{surtitre && <div className="surtitre">{surtitre}</div>}</div>
+        <div className="entete-corps"><h1>{titre}</h1>{surtitre && <div className="surtitre">{surtitre}</div>}</div>
         {actions && <div className="entete-actions">{actions}</div>}
-      </header>
+      </header>}
       {children}
     </div>
   );

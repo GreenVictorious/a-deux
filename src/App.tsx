@@ -8,7 +8,8 @@ import { attendentUnAvis } from './domaine/decisions.ts';
 import { PROFILS, type Profil } from './domaine/schema.ts';
 import { monProfil, projet, toutes } from './domaine/types.ts';
 import { Ajouter } from './ui/ajouter.tsx';
-import { Bouton, cx, DeuxEncres, encreDe, SignePlus } from './ui/base.tsx';
+import { Bouton, cx, DeuxEncres, encreDe } from './ui/base.tsx';
+import { Cachet, Monogramme } from './ui/parures.tsx';
 import { annoncer, taire, useMessage } from './ui/messages.ts';
 import { CHANGER_DE_MAIN, Presence, retrouverAutre } from './ui/duo.tsx';
 import { aller, useRoute } from './ui/route.ts';
@@ -67,7 +68,7 @@ export function App() {
     return () => { vivant = false; data.subscription.unsubscribe(); };
   }, [tour]); // eslint-disable-line
   useEffect(() => { const f = () => (mode === 'demo' ? void demo(profil === 'Laurent' ? 'Rebecca' : 'Laurent', true) : passerLaMain((n) => n + 1)); addEventListener(CHANGER_DE_MAIN, f); return () => removeEventListener(CHANGER_DE_MAIN, f); });
-  if (mode === 'chargement') return <div className="ouverture"><DeuxEncres taille={56} titre="À deux" /></div>;
+  if (mode === 'chargement') return <div className="ouverture"><Monogramme taille={150} titre="À deux" /></div>;
   if (mode === 'connexion') return <><Connexion onDemo={() => void demo('Laurent')} consentement={estConsentement()} /><Mot /></>;
   if (estConsentement()) return <><Consentement /><Mot /></>;
   return <Carnet demo={mode === 'demo' ? { profil, changer: (p) => void demo(p), quitter: import.meta.env.MODE === 'demo' ? undefined : () => { void quitter().then(() => { recommencerDemo(); location.href = location.pathname; }); } } : undefined} />;
@@ -88,13 +89,13 @@ function Navigation({ onAjouter }: { onAjouter: () => void }) {
   return (
     <>
       <nav className="navigation" aria-label="Principale">
-        <a className="marque" href="#/"><DeuxEncres taille={26} /><span>À deux</span></a>
+        <a className="marque" href="#/"><Monogramme taille={52} /><span>À deux</span></a>
         <button type="button" className="ouvrir-trouver" onClick={demanderTrouver} aria-keyshortcuts="Control+K /"><Search aria-hidden /><span>Trouver</span><kbd>{TOUCHE}</kbd></button>
         <div className="principales">{PRINCIPALES.map((x) => lien(x, x[0] === ici || (x[0] === 'plus' && AUTRES.some((a) => a[0] === ici))))}</div>
         <div className="autres">{AUTRES.map((x) => lien(x, x[0] === ici))}</div>
         <div className="bas"><Presence /><Temoin /></div>
       </nav>
-      <button type="button" className="ajouter" onClick={onAjouter} aria-label="Ajouter"><SignePlus /></button>
+      <button type="button" className="ajouter" onClick={onAjouter} aria-label="Ajouter"><Cachet /></button>
     </>
   );
 }
@@ -139,8 +140,8 @@ function Carnet({ demo }: { demo?: { profil: Profil; changer: (p: Profil) => voi
     const a = arrivees(e, avant.seq, s.duo); if (a && (a.lien === '#/' || a.lien.split('/')[1] !== r.chemin[0])) annoncer(a.texte, { libelle: 'Voir', faire: () => aller(a.lien) });
   }, [e.espace.seq, e.moi, s.pret]); // eslint-disable-line
   useEffect(() => surDemande(() => chercher(true)), []); useClavier(() => chercher(true), () => ajouter(true), !!p);
-  if (!s.pret) return <div className="ouverture"><DeuxEncres taille={56} titre="À deux" />{!s.enLigne && <p>Le premier chargement demande une connexion.</p>}</div>;
-  if (s.panne) return <div className="ouverture"><DeuxEncres taille={56} etat="loin" titre="À deux" /><p>{s.panne}</p><Bouton onClick={() => void quitter()}>Se déconnecter</Bouton></div>;
+  if (!s.pret) return <div className="ouverture"><Monogramme taille={150} titre="À deux" />{!s.enLigne && <p>Le premier chargement demande une connexion.</p>}</div>;
+  if (s.panne) return <div className="ouverture"><Monogramme taille={150} titre="À deux" /><p>{s.panne}</p><Bouton onClick={() => void quitter()}>Se déconnecter</Bouton></div>;
   if (!p) return <><PremierPas naissance /><Mot /></>;
   const Vue = ROUTES[r.chemin[0] ?? ''] ?? ROUTES[''];
   return (

@@ -1,11 +1,12 @@
 import { useState, type ReactNode } from 'react';
+import { Seuil } from '../ui/parures.tsx';
 import { ArrowLeft } from 'lucide-react';
 import { agir, etatCourant, useEtat } from '../donnees/carnet.ts';
 import { useBrouillon } from '../donnees/brouillons.ts';
 import { proposerEnveloppes, HYPOTHESE_REPARTITION } from '../domaine/budget.ts';
 import { creer, demarrage } from '../domaine/metier.ts';
 import { monProfil, type Operation } from '../domaine/types.ts';
-import { Bouton, BoutonIcone, Choisir, DeuxEncres, Note } from '../ui/base.tsx';
+import { Bouton, BoutonIcone, Choisir, Note } from '../ui/base.tsx';
 import { ChampNeuf } from '../ui/champs.tsx';
 import { dire } from '../ui/messages.ts';
 
@@ -35,6 +36,6 @@ export function PremierPas({ naissance }: { naissance?: boolean }) {
     { q: `${moi}, qu’est-ce qui compte le plus ?`, aide: `Trois choses, dans l’ordre. ${autre} donnera les siennes de son côté.`, c: <TroisPriorites valeur={v.mes} onChange={(mes) => b.changer({ mes })} /> },
   ];
   const p = pas[n - 1];
-  if (!n) return <main className="seuil"><DeuxEncres taille={72} titre="À deux" /><h1>Votre carnet est vide, et c’est très bien.</h1><p>Cinq questions pour le mettre à votre mesure. Aucune n’est obligatoire, et chaque réponse se change ensuite.</p><div className="pile"><Bouton genre="plein" onClick={() => aller(1)}>Commencer</Bouton><Bouton genre="texte" disabled={envoi} onClick={() => void finir(true)}>Plus tard, ouvrir le carnet</Bouton></div>{!naissance && <Note>Tout est modifiable dans les réglages.</Note>}</main>;
-  return <main className="seuil pas"><div className="pas-tete"><BoutonIcone libelle="Question précédente" onClick={() => aller(n - 1)}><ArrowLeft /></BoutonIcone><span className="discret">{n} sur {pas.length}</span></div><h1 key={n}>{p.q}</h1><p>{p.aide}</p><div className="champs">{p.c}</div><div className="pile"><Bouton genre="plein" disabled={envoi} onClick={() => (n === pas.length ? void finir(false) : aller(n + 1))}>{n === pas.length ? (envoi ? 'Un instant…' : 'Ouvrir le carnet') : 'Continuer'}</Bouton>{n < pas.length && <Bouton genre="texte" onClick={() => aller(n + 1)}>Passer</Bouton>}</div></main>;
+  if (!n) return <Seuil><h1>Votre carnet est vide, et c’est très bien.</h1><p>Cinq questions pour le mettre à votre mesure. Aucune n’est obligatoire, et chaque réponse se change ensuite.</p><div className="pile"><Bouton genre="plein" onClick={() => aller(1)}>Commencer</Bouton><Bouton genre="texte" disabled={envoi} onClick={() => void finir(true)}>Plus tard, ouvrir le carnet</Bouton></div>{!naissance && <Note>Tout est modifiable dans les réglages.</Note>}</Seuil>;
+  return <Seuil className="pas"><div className="pas-tete"><BoutonIcone libelle="Question précédente" onClick={() => aller(n - 1)}><ArrowLeft /></BoutonIcone><span className="discret">{n} sur {pas.length}</span></div><h1 key={n}>{p.q}</h1><p>{p.aide}</p><div className="champs">{p.c}</div><div className="pile"><Bouton genre="plein" disabled={envoi} onClick={() => (n === pas.length ? void finir(false) : aller(n + 1))}>{n === pas.length ? (envoi ? 'Un instant…' : 'Ouvrir le carnet') : 'Continuer'}</Bouton>{n < pas.length && <Bouton genre="texte" onClick={() => aller(n + 1)}>Passer</Bouton>}</div></Seuil>;
 }

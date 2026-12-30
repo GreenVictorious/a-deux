@@ -5,6 +5,7 @@ import { agir } from '../donnees/carnet.ts';
 import { alertes, nouveautes, raconter } from '../domaine/alertes.ts';
 import { echeances } from '../domaine/budget.ts';
 import { attendentUnAvis, lienFiche, nomFiche } from '../domaine/decisions.ts';
+import { Bougies, Guirlande } from '../ui/parures.tsx';
 import { ajouterJours, aujourdhui, compteARebours, dateJour, dateMoyenne, dateRelative, euros, heureFr, joursEntre, jourNum, moisCourt } from '../domaine/format.ts';
 import { modifier } from '../domaine/metier.ts';
 import { prochainesActions } from '../domaine/taches.ts';
@@ -34,11 +35,13 @@ export function Accueil() {
   const retenue = toutes(e, 'planche').find((x) => x.data.statut === 'retenue') ?? toutes(e, 'planche').find((x) => x.data.couverture_id); const calme = !actions.some((a) => a.retard || (a.date && joursEntre(jour, a.date) <= 7)) && !retards && !avis.length && !urgences.length;
   const d = p.data;
   return (
-    <Page titre="Aujourd’hui" sansTitre large actions={<span className="seulement-mobile"><Temoin /></span>}>
-      <div className="ouverture-page">
-        <p className="date-du-jour main">{dateJour(jour)}</p>
+    <Page titre="Aujourd’hui" large tete={<header className="ouverture-page">
+        <div className="ouverture-haut"><p className="date-du-jour">{dateJour(jour)}</p><span className="seulement-mobile"><Temoin /></span></div>
+        <Bougies cote="gauche" /><Bougies cote="droite" />
+        <h1 className="noms">Rebecca <span>&amp;</span> Laurent</h1>
         <p className="echeance">{d.date ? <><strong>{compteARebours(d.date, jour)}</strong> <a href="#/reglages">{dateMoyenne(d.date)}</a></> : <><strong>{d.periode ?? (d.periode_debut ? `À partir du ${dateMoyenne(d.periode_debut)}` : 'Date à choisir')}</strong> <a href="#/reglages">{d.periode || d.periode_debut ? 'Préciser' : 'Donner une période'}</a></>}</p>
-      </div>
+        <Guirlande />
+      </header>}>
       {retenue?.data.couverture_id && <a className="couverture" href={`#/style/${retenue.id}`}><Photo id={retenue.data.couverture_id} alt={retenue.data.nom} /></a>}
       {calme && <p className="tout-va-bien main corps">Rien ne presse. Tout est à jour.</p>}
 

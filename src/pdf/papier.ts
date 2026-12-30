@@ -1,12 +1,13 @@
-/** Une feuille A4 qui reprend le cahier : une marge, des lignes, deux encres. Tout est fabriqué sur l'appareil. */
-import { PDFDocument, rgb, BlendMode, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
+/** Une feuille A4 qui reprend le carnet : un double filet d'or en marge, des lignes, le monogramme. Tout est fabriqué sur l'appareil. */
+import { PDFDocument, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import texteUrl from './polices/texte.ttf?url';
 import grasUrl from './polices/gras.ttf?url';
 import titreUrl from './polices/titre.ttf?url';
+import { COURONNE, L as LL, PERLES, R as RR } from '../ui/monogramme.ts';
 
 export const couleur = (h: string): RGB => rgb(parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255);
-export const ENCRE = couleur('#231829'); export const GRIS = couleur('#665d71'); export const LIGNE = couleur('#cfd2e6');
+export const ENCRE = couleur('#13291f'); export const GRIS = couleur('#53635a'); export const LIGNE = couleur('#d3dace'); const OR = couleur('#b98b3b');
 const L = 595.28; const H = 841.89; const MARGE = 104; const DROITE = 48; const BAS = 58;
 type Style = { taille?: number; police?: 'texte' | 'gras' | 'titre'; encre?: RGB };
 let polices: Promise<ArrayBuffer[]> | null = null;
@@ -14,16 +15,16 @@ const charger = () => (polices ??= Promise.all([texteUrl, grasUrl, titreUrl].map
 
 export class Papier {
   page!: PDFPage; y = 0; readonly x = MARGE + 18; readonly largeur = L - MARGE - 18 - DROITE;
-  private constructor(readonly doc: PDFDocument, readonly p: { texte: PDFFont; gras: PDFFont; titre: PDFFont }, readonly pied: string, readonly encres: [string, string], readonly accent: string) { this.nouvelle(); }
-  static async ouvrir(titre: string, o: { encres: [string, string]; accent: string }) {
+  private constructor(readonly doc: PDFDocument, readonly p: { texte: PDFFont; gras: PDFFont; titre: PDFFont }, readonly pied: string) { this.nouvelle(); }
+  static async ouvrir(titre: string) {
     const doc = await PDFDocument.create(); doc.registerFontkit(fontkit); doc.setTitle(titre); doc.setLanguage('fr-FR'); doc.setCreator('À deux');
     const [t, g, b] = await charger(); const [texte, gras, ti] = await Promise.all([t, g, b].map((x) => doc.embedFont(x, { subset: true })));
-    return new Papier(doc, { texte, gras, titre: ti }, titre, o.encres, o.accent);
+    return new Papier(doc, { texte, gras, titre: ti }, titre);
   }
   nouvelle() {
     this.page = this.doc.addPage([L, H]); this.y = H - 58;
-    this.page.drawLine({ start: { x: MARGE, y: 0 }, end: { x: MARGE, y: H }, thickness: 0.6, color: couleur(this.accent), opacity: 0.55 });
-    this.page.drawCircle({ x: 40, y: H - 47, size: 8, color: couleur(this.encres[0]) }); this.page.drawCircle({ x: 48.5, y: H - 47, size: 8, color: couleur(this.encres[1]), blendMode: BlendMode.Multiply });
+    for (const x of [MARGE - 1.4, MARGE + 1.4]) this.page.drawLine({ start: { x, y: 0 }, end: { x, y: H }, thickness: 0.5, color: OR, opacity: 0.8 });
+    const k = 0.31; const o = { x: 21, y: H - 26, scale: k }; for (const d of [COURONNE, RR]) this.page.drawSvgPath(d, { ...o, color: OR }); this.page.drawSvgPath(LL, { ...o, color: couleur('#8a6424') }); for (const [x, y] of PERLES) this.page.drawCircle({ x: o.x + x * k, y: o.y - y * k, size: 3.6 * k, color: OR }); this.page.drawRectangle({ x: o.x + 69 * k, y: o.y - 56 * k, width: 62 * k, height: 3 * k, color: OR });
   }
   place(h: number) { if (this.y - h < BAS) this.nouvelle(); }
   /** Les caractères absents de la police (émojis…) sont retirés plutôt que de faire échouer la feuille. */
@@ -38,8 +39,8 @@ export class Papier {
     for (const l of this.couper(s, o.largeur ?? this.largeur, o)) { this.place(i); this.y -= i; this.page.drawText(l, { x: o.x ?? this.x, y: this.y + i * 0.26, size: t, font: this.p[o.police ?? 'texte'], color: o.encre ?? ENCRE }); }
     this.y -= o.apres ?? 0;
   }
-  titre(s: string, sous?: string) { this.y += 12; this.ecrire(s, { police: 'titre', taille: 25, interligne: 1.14, apres: 5 }); if (sous) this.ecrire(sous, { encre: GRIS, taille: 11 }); this.y -= 16; }
-  section(s: string) { this.place(74); this.y -= 14; this.ecrire(s, { police: 'titre', taille: 14, apres: 5 }); this.regle(); }
+  titre(s: string, sous?: string) { this.y += 12; this.ecrire(s, { police: 'titre', taille: 33, interligne: 1.12, apres: 5 }); if (sous) this.ecrire(sous, { encre: GRIS, taille: 11 }); this.y -= 16; }
+  section(s: string) { this.place(74); this.y -= 14; this.ecrire(s, { police: 'titre', taille: 18, interligne: 1.3, apres: 5 }); this.regle(); }
   regle() { this.page.drawLine({ start: { x: 0, y: this.y }, end: { x: L, y: this.y }, thickness: 0.5, color: LIGNE }); }
   /** Une ligne du cahier : ce qui est dans la marge, le texte, et à droite un chiffre. */
   ligne(o: { marge?: string; titre: string; detail?: string; droite?: string; case?: boolean }) {

@@ -4,7 +4,7 @@ import { agir, devoiler, donnerAvis, etatCourant, useEtat } from '../donnees/car
 import { useBrouillon } from '../donnees/brouillons.ts';
 import { accordanceDe, etatChoix, LIBELLE_AVIS } from '../domaine/decisions.ts';
 import { dateMoyenne, euros, pluriel } from '../domaine/format.ts';
-import { creer, inspirationVersTache, modifier, supprimer, supprimerAvecSuite, uid } from '../domaine/metier.ts';
+import { PLANCHE_NOEL, creer, inspirationVersTache, modifier, supprimer, supprimerAvecSuite, uid } from '../domaine/metier.ts';
 import { lireLienPinterest, liensPinterest } from '../domaine/epingles.ts';
 import { TYPES, type Profil } from '../domaine/schema.ts';
 import { autreMembre, fiche, monProfil, projet, toutes, type Etat, type Fiche, type ValeurAvis } from '../domaine/types.ts';
@@ -43,6 +43,7 @@ function Planches() {
       {fin.length > 1 && <Section titre="Les finalistes" action={<Bouton petit genre="texte" onClick={() => aller('#/style/finalistes')}>Comparer</Bouton>}><p className="corps discret">Même invitation, même menu, même table dans chaque style.</p></Section>}
       {l.length ? <ul className="planches corps">{l.map((p) => { const n = toutes(e, 'inspiration').filter((i) => i.data.planche_id === p.id).length; return <li key={p.id}><a href={`#/style/${p.id}`}>{p.data.couverture_id && fiche(e, 'document', p.data.couverture_id) ? <Photo id={p.data.couverture_id} alt="" /> : <Affiche p={p.data} petit />}<span className="planche-pied"><span className="nuancier">{(p.data.palette ?? []).map((c) => <i key={c} style={{ background: c }} />)}</span><span><strong>{p.data.nom}</strong><small>{[p.data.statut === 'retenue' ? 'Notre style' : p.data.statut === 'finaliste' ? 'Finaliste' : null, n ? pluriel(n, 'inspiration') : null].filter(Boolean).join(', ')}</small></span><SigneChoix sujet={p.id} taille={18} /></span></a></li>; })}</ul>
         : <Vide titre="Une première planche" action={<Bouton genre="plein" onClick={nouvelle}>Créer une planche</Bouton>}>Une ambiance, quelques couleurs, des photos glanées ici ou là. Trois planches bien différentes aident à se comprendre.</Vide>}
+      {!toutes(e, 'planche').some((p) => p.data.modele === PLANCHE_NOEL.modele) && <Section titre="Une piste à votre goût"><div className="corps piste"><Affiche p={PLANCHE_NOEL} petit /><div><p>{PLANCHE_NOEL.ambiance}</p><Bouton icone={<Plus />} onClick={() => { const id = uid(); agir([creer('planche', { ...PLANCHE_NOEL, statut: 'exploration', ordre: l.length + 1 }, id)]); aller(`#/style/${id}`); }}>Ajouter cette planche</Bouton></div></div></Section>}
       {seules.length > 0 && <Section titre="Pas encore dans une planche" note="Ouvrez une image pour lui choisir une planche."><Mosaique l={seules} voir={voir} /></Section>}
       {ouverte && <FicheInspiration key={ouverte.id} i={ouverte} onFermer={() => voir(null)} />}
       {ecartees.length > 0 && <div className="corps"><Depliant titre={`Écartées (${ecartees.length})`}><div className="hors-marge"><Liste>{ecartees.map((p) => <Ligne key={p.id} titre={p.data.nom} lien={`#/style/${p.id}`} chevron />)}</Liste></div></Depliant></div>}

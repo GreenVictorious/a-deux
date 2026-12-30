@@ -81,6 +81,12 @@ Suivez [ASSISTANTS.md](ASSISTANTS.md).
 - **Téléphone perdu** : créez un « Lien de secours » depuis l’autre téléphone et choisissez un nouveau mot de passe. Le téléphone perdu est déconnecté en une heure au plus. Ce qu’il avait déjà gardé pour marcher sans réseau y reste, derrière son écran verrouillé : effacez-le aussi à distance avec Google ou Apple.
 - **Mettre à jour** : chaque envoi sur `main` vérifie, met la base à niveau et publie. L’app propose alors la nouvelle version.
 
+### Vos couleurs
+
+Le carnet est habillé pour un mariage princier à Noël. Dans Plus, Réglages, « Couleurs », chacun choisit son encre, et vous choisissez l’accent des liens. La planche « Noël princier » s’ajoute depuis Notre style.
+
+L’icône a changé. Si elle était déjà installée, retirez-la puis réinstallez-la (étape 6).
+
 ### Vos épingles Pinterest
 
 - **Au téléphone** : dans Pinterest, « Partager », « Copier le lien », puis « + » dans le carnet et collez. Sur Android, une fois l’icône installée, « À deux » apparaît aussi dans la liste de partage.

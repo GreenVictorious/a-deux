@@ -1,0 +1,35 @@
+/* ── Les parures : monogramme, guirlande, bougies ── */
+.monogramme { flex: none; overflow: visible; } .monogramme .mono-r { fill: var(--or-clair); } .monogramme .mono-l { fill: #f8ecca; } .mono-couronne { fill: var(--or-clair); stroke: var(--or-clair); stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.guirlande, .bougies { overflow: visible; } .guirlande { position: absolute; left: 50%; transform: translateX(-50%); pointer-events: none; max-width: none; } .guirlande .ton-0 { stroke: #14402f; } .guirlande .ton-1 { stroke: #226049; } .guirlande .ton-2 { stroke: #3b8463; } .guirlande .ton-3 { stroke: #7fb394; } .guirlande .tige { stroke: #4a3a22; }
+.bougies { position: absolute; bottom: 4px; pointer-events: none; } .bougies.gauche { left: 0; } .bougies.droite { right: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .flamme { animation: vaciller 2.9s ease-in-out infinite alternate; } .flamme.f1 { animation-duration: 3.7s; animation-delay: -1.3s; } .flamme.f2 { animation-duration: 2.3s; animation-delay: -.6s; }
+  .halo { animation: rayonner 3.4s ease-in-out infinite alternate; } .halo.f1 { animation-duration: 4.3s; } .halo.f2 { animation-duration: 2.8s; } .lueurs { animation: scintiller 5.2s ease-in-out infinite alternate; } .lueurs.l1 { animation-delay: -1.9s; } .lueurs.l2 { animation-delay: -3.6s; }
+  @keyframes vaciller { 0% { transform: scale(1, 1) rotate(-1.2deg); } 35% { transform: scale(.95, 1.06) rotate(.8deg); } 70% { transform: scale(1.03, .95) rotate(-.4deg); } 100% { transform: scale(.97, 1.03) rotate(1.4deg); } }
+  @keyframes rayonner { from { opacity: .78; } } @keyframes scintiller { 0% { opacity: .35; } 60%, 100% { opacity: 1; } }
+}
+
+/* ── Aujourd'hui : la couverture ── */
+.ouverture-page { position: relative; z-index: 1; margin-right: calc(-1 * max(var(--bord), env(safe-area-inset-right))); padding: calc(6px + env(safe-area-inset-top)) 16px 54px; background: var(--velours); color: var(--neige); text-align: center; overflow-x: clip; border-bottom: 4px double var(--or); }
+.ouverture-page + * { padding-top: 12px; } .ouverture-haut { display: flex; align-items: center; justify-content: space-between; min-height: 40px; } .date-du-jour { color: var(--brume); font-size: .94rem; font-weight: 500; } .date-du-jour::first-letter { text-transform: uppercase; } .ouverture-page .temoin { color: var(--brume); padding-right: 0; } .ouverture-page .temoin.bon svg, .ouverture-page .temoin:is(.attente, .probleme) { color: var(--or-clair); }
+.noms { position: relative; font: 400 clamp(2.9rem, 14.2vw, 4rem)/1.12 var(--noms); letter-spacing: 0; color: var(--or-clair); margin-top: 8px; white-space: nowrap; } .noms span { font-size: .82em; margin-inline: -.02em; color: #f8ecca; }
+.echeance { position: relative; margin-top: 10px; } .echeance strong { font: 480 1.86rem/1.15 var(--titre); display: block; margin-bottom: 4px; text-wrap: balance; } .echeance a { color: var(--or-clair); font-size: .96rem; }
+.ouverture-page .guirlande { bottom: -30px; }
+.tout-va-bien { margin-top: 26px; font-size: 1.05rem; }
+@media (max-width: 999px) { .echeance { padding-inline: 62px; } .ouverture-page .bougies { width: 98px; height: 131px; } .ouverture-page .bougies.gauche { left: -6px; } .ouverture-page .bougies.droite { right: -6px; } }
+@media (min-width: 1000px) {
+  .ouverture-page { margin-right: calc(-1 * var(--bord)); padding: 14px 34px 56px; } .date-du-jour { font-size: 1.02rem; } .noms { font-size: clamp(4.6rem, 7vw, 6.6rem); margin-top: -8px; line-height: 1.08; } .echeance { margin-top: 6px; } .echeance strong { font-size: 2.4rem; } .echeance a { font-size: 1.04rem; }
+  .ouverture-page .bougies { width: 176px; height: 235px; bottom: 0; } .ouverture-page .bougies.gauche { left: 22px; } .ouverture-page .bougies.droite { right: 22px; } .ouverture-page + * { padding-top: 18px; }
+}
+
+/* ── Le seuil : connexion, premiers pas, accès demandé ── */
+.ouverture { background: var(--velours); color: var(--neige); }
+.seuil { min-height: 100dvh; margin: 0; padding: max(5vh, 26px) 16px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--velours); } .seuil > .monogramme { margin-bottom: 40px; }
+.feuillet { position: relative; width: 100%; max-width: 470px; display: flex; flex-direction: column; gap: 18px; padding: 48px 26px 30px; background: var(--papier); box-shadow: inset 0 0 0 6px var(--papier), inset 0 0 0 7px color-mix(in srgb, var(--or) 62%, transparent), 0 22px 60px rgb(4 18 13 / .5); } .feuillet .guirlande { top: -32px; clip-path: inset(-20px calc(50% - min(50vw, 262px)) -20px); }
+.feuillet > p { color: var(--encre-2); } .seuil h1 { font-size: 2.5rem; }
+.seuil.pas { justify-content: flex-start; } .seuil.pas > .monogramme { width: 92px; height: 92px; margin-bottom: 36px; } .seuil.pas .feuillet { flex: 1; max-height: 860px; } .seuil.pas h1 { margin-top: 0; font-size: 2.2rem; }
+@media (min-width: 1000px) and (max-height: 800px) { .ouverture-page { padding-bottom: 46px; } .noms { font-size: 4.4rem; margin-top: -16px; } .echeance { margin-top: 0; } .echeance strong { font-size: 2rem; } .ouverture-page .bougies { width: 142px; height: 190px; } }
+
+/* ── Une planche dans le thème ── */
+.piste { display: grid; gap: 14px; } .piste > div:last-child { display: grid; gap: 12px; justify-items: start; align-content: center; } .piste p { text-wrap: pretty; max-width: 46ch; } .piste .affiche { box-shadow: 0 0 0 1px var(--ligne-forte); }
+@media (min-width: 700px) { .piste { grid-template-columns: minmax(260px, 360px) 1fr; gap: 26px; } }

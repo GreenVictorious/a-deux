@@ -454,9 +454,9 @@ export const TYPES = {
       ambiance: long('L’ambiance en quelques mots'),
       palette: liste('Palette', { max: 8 }),
       typo: choix('Lettres', {
-        plume: 'Écriture à la plume', romain: 'Romain classique', affiche: 'Affiche', moderne: 'Linéale contemporaine', italique: 'Italique fine',
+        royale: 'Anglaise royale', plume: 'Écriture à la plume', romain: 'Romain classique', affiche: 'Affiche', moderne: 'Linéale contemporaine', italique: 'Italique fine',
       }),
-      motif: choix('Ornement', { filet: 'Filet double', branche: 'Branchages', arche: 'Arche', confetti: 'Formes libres', aucun: 'Aucun' }),
+      motif: choix('Ornement', { sapin: 'Sapin et filets d’or', filet: 'Filet double', branche: 'Branchages', arche: 'Arche', confetti: 'Formes libres', aucun: 'Aucun' }),
       matieres: texte('Matières'),
       fleurs: texte('Fleurs'),
       lumiere: texte('Lumière'),
