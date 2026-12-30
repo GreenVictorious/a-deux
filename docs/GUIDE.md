@@ -30,7 +30,7 @@ Dans [Settings, Secrets and variables, Actions](https://github.com/GreenVictorio
 | `SUPABASE_ACCESS_TOKEN` | le jeton Supabase |
 | `SUPABASE_PROJECT_REF` | la référence du projet |
 | `SUPABASE_DB_PASSWORD` | le mot de passe de la base |
-| `CODE_INSTALLATION` | une phrase à vous, douze caractères au moins, difficile à deviner |
+| `CODE_INSTALLATION` | un code à vous, douze caractères au moins, difficile à deviner : lettres sans accent, chiffres et tirets |
 
 GitHub les chiffre et ne les montre plus, même à vous. Ils ne vont jamais dans une conversation ni dans le code.
 

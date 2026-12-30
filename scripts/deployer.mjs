@@ -15,6 +15,8 @@ if (manque.length && !essai) {
   arreter(`Il manque : ${manque.join(', ')}. Le README explique où trouver chaque valeur.`);
 }
 if (!essai && e.CODE_INSTALLATION.length < 12) arreter('CODE_INSTALLATION doit compter douze caractères au moins.');
+// Ces signes seraient lus autrement dans le fichier de secrets : le code enregistré ne serait plus celui que vous taperez.
+if (!essai && (/["'`$#\\\r\n]/.test(e.CODE_INSTALLATION) || e.CODE_INSTALLATION !== e.CODE_INSTALLATION.trim())) arreter('CODE_INSTALLATION : gardez seulement des lettres, des chiffres et des tirets, sans espace au début ni à la fin.');
 if (!essai && !/^https:\/\//.test(e.URL_APP)) arreter('URL_APP doit commencer par https://');
 e.URL_APP = (e.URL_APP ?? 'https://exemple.github.io/a-deux').replace(/\/+$/, ''); const ref = e.SUPABASE_PROJECT_REF ?? 'reference-du-projet'; const base = `https://${ref}.supabase.co`;
 
