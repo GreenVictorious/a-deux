@@ -42,6 +42,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 - Le site s’ouvre sans erreur dans Chromium, en taille ordinateur et téléphone, jusqu’à l’écran du premier accès.
 - Les deux accès ont été créés, d’après Laurent.
 - **ChatGPT relié pour de vrai** par Laurent, sur ordinateur (« Plugins », « Add custom MCP server ») : une tâche demandée en conversation est arrivée dans le carnet.
+- **Claude relié pour de vrai** par Laurent : la vue d’ensemble et la recherche répondent depuis une conversation Claude. Premier ajout par Claude : pas encore essayé.
 - **Synchronisation entre les deux comptes** : la tâche ajoutée par ChatGPT est arrivée chez Laurent puis chez Rebecca, d’après Laurent.
 - **Pinterest répond au serveur en ligne**, vérifié à chaque publication.
 - **Correctif du 30 décembre** : la base refusait toute fiche portant un lien (site d’un prestataire, source, démarche officielle). Trouvé en ajoutant les épingles, corrigé et mis en ligne le jour même. Un essai envoie désormais chaque champ de chaque fiche, et toutes les étapes proposées, à une vraie base.
@@ -51,7 +52,6 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 
 - **Android et iPhone** : tailles d’écran et toucher simulés par Chromium. Aucun essai sur un vrai téléphone, ni dans Safari.
 - **Ordinateur** : Chromium, en trois tailles d’écran. Aucun essai dans Safari, Firefox ou Edge.
-- **Claude** : un client de test suit le même protocole. Le vrai Claude n’a pas été relié.
 - **Partage depuis l’application Pinterest (Android)** : l’arrivée du partage est essayée dans Chromium, pas avec l’application. Il faut que l’icône du carnet soit installée.
 - **Recherche web** : fournisseur simulé, sans clé.
 - **Cloudflare Pages** : voie de secours, jamais essayée pour de vrai.
@@ -60,7 +60,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 
 1. ~~GitHub Pages, projet Supabase gratuit, quatre secrets~~ : fait.
 2. ~~Vos deux accès et la synchronisation~~ : fait. Reste l’icône sur chaque téléphone.
-3. ~~ChatGPT de Laurent~~ : fait. Celui de Rebecca, ou Claude, si vous le souhaitez.
+3. ~~ChatGPT de Laurent~~ : fait. ~~Claude de Laurent~~ : fait. Ceux de Rebecca, si vous le souhaitez.
 
 **Règle du projet : 0 €.** Aucune carte bancaire, aucune formule payante. L’app refuse les fichiers au-delà de 900 Mo et la mise en ligne s’arrête si Supabase n’est pas gratuit. Détail dans [docs/GUIDE.md](docs/GUIDE.md).
 
