@@ -21,7 +21,7 @@ Base PostgreSQL, comptes, fichiers, temps réel et OAuth de Supabase en local ; 
 | Suite | Résultat | Ce qu’elle prouve |
 | --- | --- | --- |
 | Types et compilation | sans erreur | |
-| Unitaires | 58 sur 58 | calculs du budget, invités par moment, accords, conflits, les neuf situations du cahier, sauvegarde à l’identique, stockage du téléphone plein, chaque avis envoyé par le bon compte, recherche dans le carnet |
+| Unitaires | 60 sur 60 | calculs du budget, invités par moment, accords, conflits, les neuf situations du cahier, sauvegarde à l’identique, stockage du téléphone plein, chaque avis envoyé par le bon compte, recherche dans le carnet |
 | Intégration | 36 sur 36 | droits, tiers refusé, écritures simultanées, annulation, vote secret, assistants par OAuth et MCP, accès coupé, recherche, plafond gratuit de fichiers |
 | Deux téléphones côte à côte | 11 sur 11 | invitation, temps réel, hors réseau même avec une connexion périmée, conflit, visite avec trois photos, devis jusqu’à la signature, menu et table sur le même invité, révélation, import sans doublon, assistant relié puis coupé |
 | À deux sur le même ordinateur | 10 sur 10 | deux vrais comptes, auteur de chaque avis relu dans la base, passage du clavier, vote secret, hors réseau, départ de l’un puis des deux, accès créé sur place, grille des invités, tâches glissées, devis déposé |
