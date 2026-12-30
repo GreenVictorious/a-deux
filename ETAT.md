@@ -36,13 +36,14 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 - L’API répond, la base ne montre rien sans connexion, l’inscription publique est fermée, les assistants trouvent où se connecter, le serveur MCP refuse qui n’a pas de jeton.
 - Le site s’ouvre sans erreur dans Chromium, en taille ordinateur et téléphone, jusqu’à l’écran du premier accès.
 - Les deux accès ont été créés, d’après Laurent.
+- **ChatGPT relié pour de vrai** par Laurent, sur ordinateur (« Plugins », « Add custom MCP server ») : une tâche demandée en conversation est arrivée dans le carnet.
 - Pas encore confirmés en ligne : la synchronisation entre deux appareils, les fichiers. Premier retour : une tâche cherchée dans « À classer » n’y était pas, car elle va dans Tâches. Le carnet annonce maintenant ce que l’autre ajoute, où que l’on soit.
 
 ## Seulement simulé
 
 - **Android et iPhone** : tailles d’écran et toucher simulés par Chromium. Aucun essai sur un vrai téléphone, ni dans Safari.
 - **Ordinateur** : Chromium, en trois tailles d’écran. Aucun essai dans Safari, Firefox ou Edge.
-- **Assistant** : un client de test suit le même protocole que Claude. Ni Claude ni ChatGPT n’ont été reliés.
+- **Claude** : un client de test suit le même protocole. Le vrai Claude n’a pas été relié.
 - **Recherche web** : fournisseur simulé, sans clé.
 - **Cloudflare Pages** : voie de secours, jamais essayée pour de vrai.
 
@@ -50,7 +51,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 
 1. ~~GitHub Pages, projet Supabase gratuit, quatre secrets~~ : fait.
 2. Confirmer la synchronisation entre vos deux téléphones, puis installer l’icône.
-3. Claude ou ChatGPT.
+3. ~~ChatGPT de Laurent~~ : fait. Celui de Rebecca, ou Claude, si vous le souhaitez.
 
 **Règle du projet : 0 €.** Aucune carte bancaire, aucune formule payante. L’app refuse les fichiers au-delà de 900 Mo et la mise en ligne s’arrête si Supabase n’est pas gratuit. Détail dans [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -58,7 +59,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 
 - Pas de notifications sur le téléphone : les rappels sont dans Aujourd’hui et dans le calendrier exporté.
 - La sauvegarde complète est un geste mensuel à faire, pas une automatisation.
-- ChatGPT : l’accès direct dépend de l’abonnement. Le copier-coller vérifié est la voie sûre.
+- ChatGPT : l’accès direct dépend de l’abonnement et s’installe sur ordinateur. Le copier-coller vérifié marche avec tous les comptes.
 - Pièces, délais et créneaux du dossier de mariage : à confirmer avec votre mairie. L’app renvoie vers [service-public](https://www.service-public.gouv.fr/particuliers/vosdroits/F930) et n’invente aucune date.
 
 ## Prochaine action
@@ -67,4 +68,4 @@ Suivre [docs/GUIDE.md](docs/GUIDE.md), à partir de la vérification de l’éta
 
 Pour reprendre dans Claude Code, avec le dépôt ouvert :
 
-> Lis ETAT.md et docs/GUIDE.md. L’app est en ligne. Aide-moi à finir à partir de la première étape qui n’est pas faite, puis vérifie la première modification depuis Claude. Ne me demande aucun secret dans la conversation.
+> Lis ETAT.md et docs/GUIDE.md. L’app est en ligne. Aide-moi à finir à partir de la première étape qui n’est pas faite. Ne me demande aucun secret dans la conversation.
