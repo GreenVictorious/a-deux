@@ -2,7 +2,7 @@
 
 Mis à jour le 30 décembre 2026.
 
-**En une phrase** : l’application est développée et vérifiée sur une vraie base locale, dans un navigateur. Elle n’est pas encore en ligne : cela demande vos comptes.
+**En une phrase** : l’application est développée et vérifiée sur une vraie base locale, dans un navigateur. Elle est en ligne depuis le 30 décembre 2026 : https://greenvictorious.github.io/a-deux/. Il reste à ouvrir vos deux accès.
 
 ## Livré
 
@@ -30,19 +30,26 @@ Base PostgreSQL, comptes, fichiers, temps réel et OAuth de Supabase en local ; 
 
 Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHub Pages, installation proposée par le navigateur, ouverture sans réseau, site servi dans un sous-dossier comme sur GitHub Pages, page d’autorisation des assistants.
 
+## Vérifié en ligne, le 30 décembre 2026
+
+- Formule Supabase Free contrôlée avant tout envoi ; base, réglages et fonctions installés sur le vrai projet.
+- L’API répond, la base ne montre rien sans connexion, l’inscription publique est fermée, les assistants trouvent où se connecter, le serveur MCP refuse qui n’a pas de jeton.
+- Le site s’ouvre sans erreur dans Chromium, en taille ordinateur et téléphone, jusqu’à l’écran du premier accès.
+- Pas encore vérifiés en ligne : la création des deux accès, la synchronisation entre deux appareils, les fichiers.
+
 ## Seulement simulé
 
 - **Android et iPhone** : tailles d’écran et toucher simulés par Chromium. Aucun essai sur un vrai téléphone, ni dans Safari.
 - **Ordinateur** : Chromium, en trois tailles d’écran. Aucun essai dans Safari, Firefox ou Edge.
 - **Assistant** : un client de test suit le même protocole que Claude. Ni Claude ni ChatGPT n’ont été reliés.
 - **Recherche web** : fournisseur simulé, sans clé.
-- **Publication** : fichiers GitHub contrôlés, étapes affichées sans envoi, Cloudflare et contrôle de la formule gratuite simulés. Aucune mise en ligne réelle.
+- **Cloudflare Pages** : voie de secours, jamais essayée pour de vrai.
 
 ## À connecter, avec vos comptes
 
-1. GitHub : [dépôt public](https://github.com/GreenVictorious/a-deux) créé et rempli. Reste à choisir « GitHub Actions » dans Settings, Pages.
-2. Supabase : un projet gratuit et quatre secrets.
-3. Claude ou ChatGPT, une fois l’app en ligne.
+1. ~~GitHub Pages, projet Supabase gratuit, quatre secrets~~ : fait.
+2. Votre accès, avec le code d’ouverture, puis celui de Rebecca.
+3. Claude ou ChatGPT.
 
 **Règle du projet : 0 €.** Aucune carte bancaire, aucune formule payante. L’app refuse les fichiers au-delà de 900 Mo et la mise en ligne s’arrête si Supabase n’est pas gratuit. Détail dans [docs/GUIDE.md](docs/GUIDE.md).
 
@@ -55,8 +62,8 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 
 ## Prochaine action
 
-Suivre [docs/GUIDE.md](docs/GUIDE.md), étapes 1 à 4.
+Suivre [docs/GUIDE.md](docs/GUIDE.md), à partir de l’étape 5.
 
 Pour reprendre dans Claude Code, avec le dépôt ouvert :
 
-> Lis ETAT.md et docs/GUIDE.md. Aide-moi à finir la mise en ligne à partir de la première étape qui n’est pas faite, puis vérifie la première modification depuis Claude. Ne me demande aucun secret dans la conversation.
+> Lis ETAT.md et docs/GUIDE.md. L’app est en ligne. Aide-moi à finir à partir de la première étape qui n’est pas faite, puis vérifie la première modification depuis Claude. Ne me demande aucun secret dans la conversation.
