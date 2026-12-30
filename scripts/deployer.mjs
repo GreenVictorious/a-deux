@@ -7,6 +7,8 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 if (existsSync('.env.deploiement')) for (const l of readFileSync('.env.deploiement', 'utf8').split('\n')) { const m = /^([A-Z_]+)=(.*)$/.exec(l.trim()); if (m && !process.env[m[1]]) process.env[m[1]] = m[2]; }
+/** Un espace ou un retour à la ligne se glisse facilement en collant une valeur : il ne compte jamais. */
+for (const k of ['SUPABASE_ACCESS_TOKEN', 'SUPABASE_PROJECT_REF', 'SUPABASE_DB_PASSWORD', 'CODE_INSTALLATION', 'URL_APP']) if (process.env[k]) process.env[k] = process.env[k].trim();
 const e = process.env; const essai = process.argv.includes('--essai'); const manque = ['SUPABASE_ACCESS_TOKEN', 'SUPABASE_PROJECT_REF', 'SUPABASE_DB_PASSWORD', 'CODE_INSTALLATION', 'URL_APP'].filter((k) => !e[k]);
 const sortie = (k, v) => { if (e.GITHUB_OUTPUT) appendFileSync(e.GITHUB_OUTPUT, `${k}=${v}\n`); };
 const arreter = (m) => { console.error(`\n✗ ${m}`); process.exit(1); };
@@ -16,7 +18,7 @@ if (manque.length && !essai) {
 }
 if (!essai && e.CODE_INSTALLATION.length < 12) arreter('CODE_INSTALLATION doit compter douze caractères au moins.');
 // Ces signes seraient lus autrement dans le fichier de secrets : le code enregistré ne serait plus celui que vous taperez.
-if (!essai && (/["'`$#\\\r\n]/.test(e.CODE_INSTALLATION) || e.CODE_INSTALLATION !== e.CODE_INSTALLATION.trim())) arreter('CODE_INSTALLATION : gardez seulement des lettres, des chiffres et des tirets, sans espace au début ni à la fin.');
+if (!essai && /["'`$#\\\r\n]/.test(e.CODE_INSTALLATION)) arreter('CODE_INSTALLATION : gardez seulement des lettres, des chiffres et des tirets.');
 if (!essai && !/^https:\/\//.test(e.URL_APP)) arreter('URL_APP doit commencer par https://');
 e.URL_APP = (e.URL_APP ?? 'https://exemple.github.io/a-deux').replace(/\/+$/, ''); const ref = e.SUPABASE_PROJECT_REF ?? 'reference-du-projet'; const base = `https://${ref}.supabase.co`;
 
