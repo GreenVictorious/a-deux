@@ -44,13 +44,14 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 - **ChatGPT relié pour de vrai** par Laurent, sur ordinateur (« Plugins », « Add custom MCP server ») : une tâche demandée en conversation est arrivée dans le carnet.
 - **Claude relié pour de vrai** par Laurent : la vue d’ensemble et la recherche répondent depuis une conversation Claude. Une tâche ajoutée à la demande de Laurent a été enregistrée, puis relue dans le carnet.
 - **Synchronisation entre les deux comptes** : la tâche ajoutée par ChatGPT est arrivée chez Laurent puis chez Rebecca, d’après Laurent.
+- **Icône installée** sur les deux téléphones et **mot de passe de Rebecca changé par un lien de secours**, d’après Laurent.
 - **Pinterest répond au serveur en ligne**, vérifié à chaque publication.
 - **Correctif du 30 décembre** : la base refusait toute fiche portant un lien (site d’un prestataire, source, démarche officielle). Trouvé en ajoutant les épingles, corrigé et mis en ligne le jour même. Un essai envoie désormais chaque champ de chaque fiche, et toutes les étapes proposées, à une vraie base.
-- Pas encore confirmés en ligne : les fichiers et photos, le travail sans réseau sur un vrai téléphone, l’icône installée. Premier retour traité : une tâche cherchée dans « À classer » n’y était pas, car elle va dans Tâches. Le carnet annonce maintenant ce que l’autre ajoute, où que l’on soit.
+- Pas encore confirmés en ligne : les fichiers et photos, le travail sans réseau sur un vrai téléphone, le partage depuis l’application Pinterest. Premier retour traité : une tâche cherchée dans « À classer » n’y était pas, car elle va dans Tâches. Le carnet annonce maintenant ce que l’autre ajoute, où que l’on soit.
 
 ## Seulement simulé
 
-- **Android et iPhone** : tailles d’écran et toucher simulés par Chromium. Aucun essai sur un vrai téléphone, ni dans Safari.
+- **Android et iPhone** : tailles d’écran et toucher simulés par Chromium. Sur les vrais téléphones, l’installation et la connexion marchent, d’après Laurent ; le reste n’y a pas été contrôlé un à un.
 - **Ordinateur** : Chromium, en trois tailles d’écran. Aucun essai dans Safari, Firefox ou Edge.
 - **Partage depuis l’application Pinterest (Android)** : l’arrivée du partage est essayée dans Chromium, pas avec l’application. Il faut que l’icône du carnet soit installée.
 - **Recherche web** : fournisseur simulé, sans clé.
@@ -59,7 +60,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 ## À connecter, avec vos comptes
 
 1. ~~GitHub Pages, projet Supabase gratuit, quatre secrets~~ : fait.
-2. ~~Vos deux accès et la synchronisation~~ : fait. Reste l’icône sur chaque téléphone.
+2. ~~Vos deux accès et la synchronisation~~ : fait. ~~L’icône sur chaque téléphone~~ : fait.
 3. ~~ChatGPT de Laurent~~ : fait. ~~Claude de Laurent~~ : fait. Ceux de Rebecca, si vous le souhaitez.
 
 **Règle du projet : 0 €.** Aucune carte bancaire, aucune formule payante. L’app refuse les fichiers au-delà de 900 Mo et la mise en ligne s’arrête si Supabase n’est pas gratuit. Détail dans [docs/GUIDE.md](docs/GUIDE.md).
