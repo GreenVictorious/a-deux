@@ -13,12 +13,17 @@ L’adresse sera https://greenvictorious.github.io/a-deux/
 ## 2. La base, sur Supabase
 
 1. Sur [supabase.com/dashboard](https://supabase.com/dashboard), créez une organisation **Free**, puis un projet. Région : Paris ou Francfort. Copiez le mot de passe de base proposé.
-2. Notez la **référence du projet** : la suite de lettres dans l’adresse, après `/project/`.
-3. Dans [Access Tokens](https://supabase.com/dashboard/account/tokens), créez un jeton nommé « À deux ». Il ne s’affiche qu’une fois.
+2. Copiez la **référence du projet** : [Project Settings, General](https://supabase.com/dashboard/project/_/settings/general), « Project ID ».
+3. Dans [Access Tokens](https://supabase.com/dashboard/account/tokens), touchez « Generate new token » et réglez :
+   - **Name** : `a-deux` ; **Expires in** : 90 days.
+   - **Resource access** : **Organization**, puis votre organisation. Le choix « Project », proposé d’office, ne suffit pas : la mise en ligne vérifie d’abord que l’organisation est gratuite.
+   - **Permissions** : **Full access**. Le jeton reste limité à cette organisation, qui ne doit contenir que le carnet.
+
+   Puis « Review access », « Create token ». Le jeton ne s’affiche qu’une fois. À son expiration, le carnet continue de fonctionner ; seule une nouvelle mise en ligne demandera un nouveau jeton.
 
 ## 3. Relier les deux
 
-Dans [Settings, Secrets and variables, Actions](https://github.com/GreenVictorious/a-deux/settings/secrets/actions), « New repository secret », quatre fois :
+Dans [Settings, Secrets and variables, Actions](https://github.com/GreenVictorious/a-deux/settings/secrets/actions), « New repository secret », quatre fois. Le nom va dans « Name », la valeur dans « Secret », puis « Add secret » :
 
 | Nom | Valeur |
 | --- | --- |

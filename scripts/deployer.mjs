@@ -30,7 +30,7 @@ if (!essai) {
   const organisation = projet.organization_slug ?? projet.organization_id; const formule = organisation ? (await lire(`organizations/${organisation}`).catch(() => null))?.plan : null;
   if (formule === 'free') console.log('  ✓ Supabase Free : 0 €');
   else if (e.FORMULE_PAYANTE_ACCEPTEE === 'oui') console.log(`  Formule « ${formule ?? 'inconnue'} », acceptée par FORMULE_PAYANTE_ACCEPTEE.`);
-  else arreter(formule ? `Ce projet est dans une organisation Supabase « ${formule} », qui peut être facturée. Créez-le dans une organisation Free. Rien n’a été envoyé.` : 'Impossible de vérifier que l’organisation Supabase est gratuite. Rien n’a été envoyé. Contrôlez-le dans Supabase, Organization, Billing, puis ajoutez la variable FORMULE_PAYANTE_ACCEPTEE=oui.');
+  else arreter(formule ? `Ce projet est dans une organisation Supabase « ${formule} », qui peut être facturée. Créez-le dans une organisation Free. Rien n’a été envoyé.` : 'Impossible de vérifier que l’organisation Supabase est gratuite. Rien n’a été envoyé. Le plus souvent, le jeton est limité au projet : créez-en un avec « Resource access : Organization » et « Permissions : Full access ». Sinon, contrôlez la formule dans Supabase, Organization, Billing, puis ajoutez la variable FORMULE_PAYANTE_ACCEPTEE=oui.');
 }
 sb('Relier le projet', ['link', '--project-ref', ref, '--yes']);
 sb('Mettre la base à jour', ['db', 'push', '--yes']);
