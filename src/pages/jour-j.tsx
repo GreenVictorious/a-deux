@@ -18,7 +18,7 @@ export function JourJ() {
       {!n ? <Vide titre="Une journée à dérouler, tranquillement" action={<><Bouton genre="plein" onClick={() => direAvecRetour('Un premier déroulé est posé', agir(ETAPES_DEPART.map((x) => creer('deroule', { ...x, public: 'temoins' }))))}>Partir d’un exemple</Bouton><Bouton onClick={() => neuve('14:30')}>Ajouter une étape</Bouton></>}>Neuf étapes habituelles, du montage au rangement. Horaires indicatifs, à ajuster avec le lieu et la mairie.</Vide>
         : jours.map((j) => <Section key={j.jour ?? '?'} titre={j.jour && j.jour !== p?.data.date ? <span className="majuscule">{dateLongue(j.jour)}</span> : jours.length > 1 ? 'Le jour J' : undefined}><ol className="deroule">{j.creneaux.map((c) => <Etape key={c.etape.id} c={c} onOuvrir={() => ouvrir(c.etape.id)} />)}</ol></Section>)}
       {contacts.length > 0 && <Section titre="Qui appeler"><Liste>{contacts.map((c) => <Ligne key={c.nom} titre={c.nom} detail={[c.role, c.contact].filter(Boolean).join(', ')} droite={c.telephone ? <a className="bouton-icone" aria-label={`Appeler ${c.nom}`} href={`tel:${c.telephone.replace(/[^\d+]/g, '')}`}><Phone /></a> : <small>pas de numéro</small>} />)}</Liste></Section>}
-      {n > 0 && <p className="corps discret espace">Ce déroulé reste lisible sans réseau sur vos deux téléphones. Le PDF sert à vos témoins.</p>}
+      {n > 0 && <p className="corps discret espace">Ce déroulé reste lisible sans réseau sur chacun de vos appareils. Le PDF sert à vos témoins.</p>}
       {id && <FicheEtape key={id} id={id} onFermer={() => ouvrir(null)} />}{pdf && <Exporter onFermer={() => exporter(false)} />}
     </Page>
   );

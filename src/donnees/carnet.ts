@@ -14,20 +14,22 @@ import { oublierBrouillons } from './brouillons.ts';
 import * as idb from './idb.ts';
 import { ErreurServeur, type Sync, type Transport } from './transport.ts';
 
-type Geste = { cle: string; n: number; le: string; statut: 'attente' | 'conflit' | 'refus'; message?: string; conflits?: Conflit[]; resume?: string } & (
+type Geste = { cle: string; n: number; le: string; /** Qui le fait, quand ce n'est pas la personne au clavier. */ qui?: string; statut: 'attente' | 'conflit' | 'refus'; message?: string; conflits?: Conflit[]; resume?: string } & (
   | { genre: 'lot'; lot: Lot; canal: string }
   | { genre: 'fichier'; chemin: string }
   | { genre: 'rpc'; nom: string; args: Record<string, unknown> }
 );
 export type GesteVu = Geste;
-export type Statut = { attente: number; problemes: Geste[]; envoi: boolean; enLigne: boolean; pret: boolean; derniere: number | null; panne: string | null; /** Le téléphone refuse de garder les changements en attente. */ fragile: boolean };
+export type Statut = { attente: number; problemes: Geste[]; envoi: boolean; enLigne: boolean; pret: boolean; derniere: number | null; panne: string | null; /** Le téléphone refuse de garder les changements en attente. */ fragile: boolean; /** L'autre profil, connecté lui aussi devant cet écran. */ duo: string | null };
 export type Suivi = { cle: string; fin: Promise<Recu> };
 
 let transport: Transport | null = null;
+/** À deux devant le même ordinateur : la connexion de l'autre. Ses avis partent par elle, jamais par celle de la personne au clavier. */
+let second: Transport | null = null;
 let base: Etat = etatVide();
 let file: Geste[] = [];
 let vue: Etat = base;
-let statut: Statut = { attente: 0, problemes: [], envoi: false, enLigne: true, pret: false, derniere: null, panne: null, fragile: false };
+let statut: Statut = { attente: 0, problemes: [], envoi: false, enLigne: true, pret: false, derniere: null, panne: null, fragile: false, duo: null };
 const abonnes = new Set<() => void>();
 const prevenir = () => { for (const a of abonnes) a(); };
 const attentes = new Map<string, { ok: (r: Recu) => void }>();
@@ -48,19 +50,19 @@ function recalculer(s: Partial<Statut> = {}) {
   let e = base;
   for (const g of file) {
     if (g.statut !== 'attente') continue;
-    if (g.genre === 'lot') e = { ...e, fiches: appliquerLot(e.fiches, g.lot, { auteur: base.moi, le: g.le, souple: true }).fiches };
-    else if (g.genre === 'rpc') e = simuler(e, g.nom, g.args, g.le);
+    if (g.genre === 'lot') e = { ...e, fiches: appliquerLot(e.fiches, g.lot, { auteur: g.qui ?? base.moi, le: g.le, souple: true }).fiches };
+    else if (g.genre === 'rpc') e = simuler(e, g.nom, g.args, g.le, g.qui);
   }
   vue = e; majStatut(s); prevenir();
 }
-function simuler(e: Etat, nom: string, a: Record<string, any>, le: string): Etat {
-  const meme = (x: Avis) => x.sujet_id === a.p_sujet && x.option === (a.p_option ?? '') && x.nature === a.p_nature && x.auteur === e.moi;
-  if (nom === 'donner_avis') return { ...e, avis: [...e.avis.filter((x) => !meme(x)), { id: `local-${a.p_sujet}-${a.p_nature}-${a.p_option ?? ''}`, sujet_id: a.p_sujet, option: a.p_option ?? '', auteur: e.moi, nature: a.p_nature, valeur: a.p_valeur, commentaire: a.p_commentaire ?? null, groupe: a.p_groupe ?? null, fige: a.p_fige ?? null, modifie_le: le, supprime_le: null }] };
+function simuler(e: Etat, nom: string, a: Record<string, any>, le: string, qui: string = e.moi): Etat {
+  const meme = (x: Avis) => x.sujet_id === a.p_sujet && x.option === (a.p_option ?? '') && x.nature === a.p_nature && x.auteur === qui;
+  if (nom === 'donner_avis') return { ...e, avis: [...e.avis.filter((x) => !meme(x)), { id: `local-${a.p_sujet}-${a.p_nature}-${a.p_option ?? ''}`, sujet_id: a.p_sujet, option: a.p_option ?? '', auteur: qui, nature: a.p_nature, valeur: a.p_valeur, commentaire: a.p_commentaire ?? null, groupe: a.p_groupe ?? null, fige: a.p_fige ?? null, modifie_le: le, supprime_le: null }] };
   if (nom === 'retirer_avis') return { ...e, avis: e.avis.filter((x) => !meme(x)) };
-  if (nom === 'devoiler') return e.devoilements.some((d) => d.groupe === a.p_groupe && d.auteur === e.moi) ? e : { ...e, devoilements: [...e.devoilements, { groupe: a.p_groupe, auteur: e.moi, le }] };
+  if (nom === 'devoiler') return e.devoilements.some((d) => d.groupe === a.p_groupe && d.auteur === qui) ? e : { ...e, devoilements: [...e.devoilements, { groupe: a.p_groupe, auteur: qui, le }] };
   if (nom === 'refuser_proposition') return { ...e, propositions: e.propositions.map((p) => (p.id === a.p_id ? { ...p, statut: 'refusee' } : p)) };
-  if (nom === 'marquer_vu') return { ...e, membres: e.membres.map((m) => (m.user_id === e.moi ? { ...m, vu_seq: Math.max(m.vu_seq, a.p_seq) } : m)) };
-  if (nom === 'choisir_encre') return { ...e, membres: e.membres.map((m) => (m.user_id === e.moi ? { ...m, encre: a.p_encre } : m)) };
+  if (nom === 'marquer_vu') return { ...e, membres: e.membres.map((m) => (m.user_id === qui ? { ...m, vu_seq: Math.max(m.vu_seq, a.p_seq) } : m)) };
+  if (nom === 'choisir_encre') return { ...e, membres: e.membres.map((m) => (m.user_id === qui ? { ...m, encre: a.p_encre } : m)) };
   return e;
 }
 
@@ -105,7 +107,10 @@ export function synchroniser(): Promise<void> {
   return enCours;
 }
 
+/** Le compte qui doit porter ce geste. Aucun repli : sans la bonne connexion, le geste attend ou s'arrête. */
+const porteur = (g: Geste): Transport | null => (!g.qui || g.qui === transport?.moi ? transport : second?.moi === g.qui ? second : null);
 async function executer(t: Transport, g: Geste): Promise<Recu> {
+  if (t.moi !== (g.qui ?? base.moi)) return { cle: g.cle, statut: 'refuse', message: 'Ce changement appartient à l’autre profil' };
   if (g.genre === 'fichier') {
     const f = await idb.lire<{ blob: Blob }>('fichiers', g.chemin);
     if (!f) return { cle: g.cle, statut: 'refuse', message: 'Le fichier n’est plus sur cet appareil' };
@@ -128,9 +133,10 @@ async function vider() {
   try {
     await avecVerrou(async () => {
       for (;;) {
-        const t = transport; if (!t) return;
-        const g = file.filter((x) => x.statut === 'attente').sort((a, b) => a.n - b.n)[0];
+        if (!transport) return;
+        const g = file.filter((x) => x.statut === 'attente' && porteur(x)).sort((a, b) => a.n - b.n)[0];
         if (!g) return;
+        const t = porteur(g)!;
         // Un autre onglet a pu l'envoyer pendant l'attente du verrou.
         if (!(await idb.lire('file', g.cle).catch(() => g))) { file = file.filter((x) => x.cle !== g.cle); recalculer(); continue; }
         if (!statut.envoi) { majStatut({ envoi: true }); prevenir(); }
@@ -144,7 +150,7 @@ async function vider() {
         if (r.statut === 'applique' || r.statut === 'deja_applique') {
           await idb.effacer('file', g.cle); file = file.filter((x) => x.cle !== g.cle);
           if (r.fiches) { const f = new Map(base.fiches); for (const x of r.fiches) if (x.data && (f.get(x.id)?.version ?? 0) <= x.version) f.set(x.id, x); base = { ...base, fiches: f }; }
-          else if (g.genre === 'rpc') base = simuler(base, g.nom, g.args, g.le);
+          else if (g.genre === 'rpc') base = simuler(base, g.nom, g.args, g.le, g.qui);
         } else {
           const i = file.findIndex((x) => x.cle === g.cle);
           const maj: Geste = { ...g, statut: r.statut === 'conflit' ? 'conflit' : 'refus', message: r.message ?? 'Refusé', conflits: r.conflits };
@@ -157,7 +163,7 @@ async function vider() {
       }
     });
   } catch (x) { console.error(x); relance = setTimeout(vider, Math.min(60000, 2000 * 2 ** essais++)); return; } finally { vidage = false; majStatut({ envoi: false }); prevenir(); canalOnglets?.postMessage('file'); }
-  if (file.some((x) => x.statut === 'attente') && statut.enLigne) void vider();
+  if (file.some((x) => x.statut === 'attente' && porteur(x)) && statut.enLigne) void vider();
 }
 
 type SansSuivi<T> = T extends unknown ? Omit<T, 'cle' | 'n' | 'le' | 'statut'> : never;
@@ -169,12 +175,13 @@ function inscrire(g: SansSuivi<Geste>, cle: string = uid()): Suivi {
   return { cle, fin };
 }
 /** Enregistrer un geste. Rien n'attend le réseau. */
-export function agir(operations: Operation[], o: { resume?: string; canal?: 'app' | 'import' | 'assistant_valide' | 'restauration'; contrat?: { id: string }; proposition?: string; cle?: string } = {}): Suivi {
+export function agir(operations: Operation[], o: { resume?: string; canal?: 'app' | 'import' | 'assistant_valide' | 'restauration'; contrat?: { id: string }; proposition?: string; cle?: string; qui?: string } = {}): Suivi {
   if (!operations.length) return { cle: '', fin: Promise.resolve({ cle: '', statut: 'applique' }) };
   const cle = o.contrat ? cleContrat(o.contrat.id) : (o.cle ?? uid());
-  return inscrire({ genre: 'lot', canal: o.canal ?? 'app', resume: o.resume, lot: { cle, operations, ...(o.contrat ? { contrat: o.contrat } : {}), ...(o.proposition ? { proposition_id: o.proposition } : {}) } }, cle);
+  return inscrire({ genre: 'lot', canal: o.canal ?? 'app', resume: o.resume, ...pour(o.qui), lot: { cle, operations, ...(o.contrat ? { contrat: o.contrat } : {}), ...(o.proposition ? { proposition_id: o.proposition } : {}) } }, cle);
 }
-const geste = (nom: string, args: Record<string, unknown>, resume?: string) => inscrire({ genre: 'rpc', nom, args, resume });
+const pour = (qui?: string) => (qui && qui !== base.moi ? { qui } : {});
+const geste = (nom: string, args: Record<string, unknown>, qui?: string) => inscrire({ genre: 'rpc', nom, args, ...pour(qui) });
 
 /** Annuler : retire le geste s'il n'est pas parti, sinon demande au serveur, qui refuse d'écraser plus récent. */
 export async function annuler(s: Suivi): Promise<{ ok: boolean; message: string }> {
@@ -192,13 +199,13 @@ export async function annulerLot(lot: string): Promise<{ ok: boolean; message: s
 }
 
 // ───────────── Avis ─────────────
-export const donnerAvis = (sujet: string, valeur: ValeurAvis | null, o: { commentaire?: string | null; option?: string; groupe?: string | null } = {}) =>
-  geste('donner_avis', { p_sujet: sujet, p_nature: 'avis', p_valeur: valeur, p_commentaire: o.commentaire ?? null, p_option: o.option ?? '', p_groupe: o.groupe ?? null });
-export function donnerAccord(sujet: string, option = '') {
+export const donnerAvis = (sujet: string, valeur: ValeurAvis | null, o: { commentaire?: string | null; option?: string; groupe?: string | null; qui?: string } = {}) =>
+  geste('donner_avis', { p_sujet: sujet, p_nature: 'avis', p_valeur: valeur, p_commentaire: o.commentaire ?? null, p_option: o.option ?? '', p_groupe: o.groupe ?? null }, o.qui);
+export function donnerAccord(sujet: string, option = '', qui?: string) {
   const f = vue.fiches.get(sujet);
-  return geste('donner_avis', { p_sujet: sujet, p_nature: 'accord', p_valeur: 'oui', p_option: option, p_fige: f ? valeursDecisives(vue, f) : null });
+  return geste('donner_avis', { p_sujet: sujet, p_nature: 'accord', p_valeur: 'oui', p_option: option, p_fige: f ? valeursDecisives(vue, f) : null }, qui);
 }
-export const retirerAvis = (sujet: string, nature: 'avis' | 'accord', option = '') => geste('retirer_avis', { p_sujet: sujet, p_nature: nature, p_option: option });
+export const retirerAvis = (sujet: string, nature: 'avis' | 'accord', option = '', qui?: string) => geste('retirer_avis', { p_sujet: sujet, p_nature: nature, p_option: option }, qui);
 export const devoiler = (groupe: string) => geste('devoiler', { p_groupe: groupe });
 export const choisirEncre = (encre: string) => geste('choisir_encre', { p_encre: encre });
 export const refuserProposition = (id: string) => geste('refuser_proposition', { p_id: id });
@@ -210,7 +217,7 @@ export async function abandonner(cle: string) { file = file.filter((g) => g.cle 
 export async function maintenir(g: Geste) {
   await abandonner(g.cle);
   if (g.genre === 'fichier') { inscrire({ genre: 'fichier', chemin: g.chemin }); return; }
-  if (g.genre === 'rpc') { geste(g.nom, g.args); return; }
+  if (g.genre === 'rpc') { geste(g.nom, g.args, g.qui); return; }
   const ops = g.lot.operations.flatMap((o): Operation[] => {
     const f = base.fiches.get(o.id);
     if (o.action !== 'modifier') return [o.action === 'supprimer' && f ? { ...o, base: f.version } : o];
@@ -218,7 +225,7 @@ export async function maintenir(g: Geste) {
     const champs = Object.fromEntries(Object.entries(o.champs).filter(([k, v]) => !egal(lireChamp(f.data, k), v)));
     return Object.keys(champs).length ? [{ action: 'modifier', id: o.id, champs, avant: Object.fromEntries(Object.keys(champs).map((k) => [k, lireChamp(f.data, k) ?? null])) }] : [];
   });
-  if (ops.length) agir(ops, { canal: g.canal as 'app', resume: g.resume });
+  if (ops.length) agir(ops, { canal: g.canal as 'app', resume: g.resume, qui: g.qui });
 }
 
 // ───────────── Fichiers ─────────────
@@ -248,7 +255,7 @@ const surCoupure = () => recalculer({ enLigne: false });
 export async function ouvrir(t: Transport) {
   fermer(); transport = t; idb.choisirBase(t.genre === 'demo' ? 'a-deux-demonstration' : `a-deux-${t.moi}`);
   base = etatVide(t.moi); file = []; vue = base;
-  statut = { attente: 0, problemes: [], envoi: false, enLigne: navigator.onLine !== false, pret: false, derniere: null, panne: null, fragile: false };
+  statut = { attente: 0, problemes: [], envoi: false, enLigne: navigator.onLine !== false, pret: false, derniere: null, panne: null, fragile: false, duo: null };
   try {
     const c = await idb.lire<Omit<Etat, 'fiches'> & { fiches: FicheBrute[] }>('cache', 'etat');
     if (c?.espace.id && c.moi === t.moi) { base = { ...etatVide(t.moi), ...c, fiches: new Map(c.fiches.map((f) => [f.id, f])) }; statut.pret = true; }
@@ -267,12 +274,33 @@ export async function ouvrir(t: Transport) {
   const precedent = arreter;
   arreter = () => { precedent?.(); clearInterval(minuterie); document.removeEventListener('visibilitychange', surRetour); removeEventListener('online', surReseau); removeEventListener('offline', surCoupure); canalOnglets?.close(); canalOnglets = null; };
 }
-export function fermer() { arreter?.(); arreter = null; transport = null; aEcrire = false; clearTimeout(relance); }
+// ───────────── À deux devant le même ordinateur ─────────────
+/** L'autre se connecte lui aussi, avec son mot de passe. On vérifie que c'est bien le second profil de ce carnet. */
+export async function accueillir(t: Transport): Promise<void> {
+  if (!transport) return;
+  if (t.moi !== transport.moi && !base.membres.some((m) => m.user_id === t.moi)) await synchroniser();
+  if (t.moi === transport.moi) throw new ErreurServeur('Ce compte est déjà celui qui tient le clavier');
+  if (!base.membres.some((m) => m.user_id === t.moi)) throw new ErreurServeur('Ce compte n’a pas accès à ce carnet');
+  second = t; statut = { ...statut, duo: t.moi }; recalculer(); void vider();
+}
+/** L'autre s'en va. Ce qu'il n'avait pas encore envoyé n'est pas envoyé à sa place : on le signale. */
+export async function laisser() {
+  second = null; statut = { ...statut, duo: null };
+  for (const g of file.filter((x) => x.statut === 'attente' && x.qui && x.qui !== base.moi)) {
+    const maj: Geste = { ...g, statut: 'refus', message: `${base.membres.find((m) => m.user_id === g.qui)?.profil ?? 'L’autre'} doit d’abord se reconnecter ici` };
+    file = file.map((x) => (x.cle === g.cle ? maj : x)); await idb.ecrire('file', g.cle, maj);
+  }
+  recalculer();
+}
+/** Vrai quand rien n'attend : on peut passer le clavier sans laisser un changement derrière soi. */
+export const toutEstParti = () => file.length === 0;
+export function fermer() { arreter?.(); arreter = null; transport = null; second = null; aEcrire = false; clearTimeout(relance); }
 /** Se déconnecter efface tout ce que le carnet avait laissé sur l'appareil. */
 export async function quitter() {
   const t = transport; if (!t) return;
   for (const u of adresses.values()) URL.revokeObjectURL(u); adresses.clear();
-  fermer(); await ecriture; await idb.toutEffacer().catch(() => undefined);
+  const autre = second; fermer(); await ecriture; await idb.toutEffacer().catch(() => undefined);
+  if (autre) { await idb.effacerBase(`a-deux-${autre.moi}`); await autre.deconnecter().catch(() => undefined); }
   oublierBrouillons();
   await t.deconnecter();
   base = etatVide(); vue = base; file = []; recalculer({ pret: false });

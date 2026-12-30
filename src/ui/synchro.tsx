@@ -19,7 +19,7 @@ function DetailSynchro({ onFermer }: { onFermer: () => void }) {
   const s = useStatut();
   return (
     <Feuille titre="Enregistrement" onFermer={onFermer} pied={<Bouton icone={<RefreshCw />} onClick={() => void synchroniser()}>Vérifier maintenant</Bouton>}>
-      {!s.problemes.length && <p>{s.attente ? (s.enLigne ? 'Vos changements partent.' : `${pluriel(s.attente, 'changement attend', 'changements attendent')} le retour du réseau. ${s.fragile ? 'Ce téléphone n’a plus de place pour les garder : laissez l’app ouverte jusqu’à « Enregistré ».' : 'Rien n’est perdu : tout est gardé sur ce téléphone.'}`) : s.enLigne ? 'Tout est enregistré et partagé.' : 'Pas de réseau. Vous pouvez continuer : tout partira au retour de la connexion.'}</p>}
+      {!s.problemes.length && <p>{s.attente ? (s.enLigne ? 'Vos changements partent.' : `${pluriel(s.attente, 'changement attend', 'changements attendent')} le retour du réseau. ${s.fragile ? 'Cet appareil n’a plus de place pour les garder : laissez l’app ouverte jusqu’à « Enregistré ».' : 'Rien n’est perdu : tout est gardé sur cet appareil.'}`) : s.enLigne ? 'Tout est enregistré et partagé.' : 'Pas de réseau. Vous pouvez continuer : tout partira au retour de la connexion.'}</p>}
       {s.problemes.map((g) => <Probleme key={g.cle} g={g} />)}
       {s.derniere && <p className="note">Dernière mise à jour : {instantCourt(new Date(s.derniere).toISOString())}</p>}
     </Feuille>

@@ -9,7 +9,7 @@ import { TYPES } from '../domaine/schema.ts';
 import { bloquantes, estOuverte, operationsTaches, PHASES, proposerTaches, type Tache } from '../domaine/taches.ts';
 import { autreMembre, fiche, monProfil, projet, toutes, type Fiche } from '../domaine/types.ts';
 import { Ajouter } from '../ui/ajouter.tsx';
-import { Bouton, BoutonIcone, Choisir, cx, Depliant, DoublePage, Feuille, Initiale, Ligne, Liste, Note, Page, Section, Vide } from '../ui/base.tsx';
+import { Bouton, BoutonIcone, Choisir, cx, Depliant, DoublePage, encreDe, Feuille, Initiale, Ligne, Liste, Note, Page, Section, useLarge, Vide } from '../ui/base.tsx';
 import { Champ } from '../ui/champs.tsx';
 import { nomFichier, telecharger } from '../ui/fichiers.ts';
 import { direAvecRetour } from '../ui/messages.ts';
@@ -20,25 +20,25 @@ import { Coche, DateMarge } from './accueil.tsx';
 const LIBELLE_PHASE = TYPES.tache.champs.phase.valeurs;
 type Pour = 'tous' | 'moi' | 'autre' | 'ensemble';
 export function Taches() {
-  const r = useRoute(); const e = useEtat(); const id = r.chemin[1]; const t = fiche(e, 'tache', id);
-  return <><DoublePage liste={<ListeTaches ici={id} />} detail={t ? <FicheTache key={t.id} t={t} /> : null} vide={<Vide titre="Ouvrez une tâche">Cochez depuis la liste, ouvrez pour préciser qui s’en charge et pour quand.</Vide>} />{id === 'proposer' && <Proposer onFermer={() => aller('#/taches', { remplacer: true })} />}</>;
+  const r = useRoute(); const e = useEtat(); const large = useLarge(); const id = r.chemin[1]; const t = fiche(e, 'tache', id);
+  return <><DoublePage ensemble liste={<ListeTaches ici={id} ensemble={large && !t} />} detail={t ? <FicheTache key={t.id} t={t} /> : null} />{id === 'proposer' && <Proposer onFermer={() => aller('#/taches', { remplacer: true })} />}</>;
 }
-function ListeTaches({ ici }: { ici?: string }) {
+function ListeTaches({ ici, ensemble }: { ici?: string; ensemble: boolean }) {
   const e = useEtat(); const jour = aujourdhui(); const [pour, filtrer] = useState<Pour>('tous'); const [par, ranger] = useState<'date' | 'phase'>('date'); const [ajout, ajouter] = useState<'tache' | 'rendezvous' | null>(null); const [rdv, ouvrir] = useState<string | null>(null);
-  const moi = monProfil(e); const autre = autreMembre(e)?.profil ?? (moi === 'Laurent' ? 'Rebecca' : 'Laurent'); const garde = (t: Tache) => pour === 'tous' || (pour === 'moi' ? t.data.assignee === moi : pour === 'autre' ? t.data.assignee === autre : t.data.assignee === 'Ensemble' || !t.data.assignee);
+  const moi = monProfil(e); const autre = autreMembre(e)?.profil ?? (moi === 'Laurent' ? 'Rebecca' : 'Laurent'); const garde = (t: Tache) => ensemble || pour === 'tous' || (pour === 'moi' ? t.data.assignee === moi : pour === 'autre' ? t.data.assignee === autre : t.data.assignee === 'Ensemble' || !t.data.assignee);
   const toutesT = toutes(e, 'tache'); const ouvertes = toutesT.filter((t) => estOuverte(t) && garde(t)); const faites = toutesT.filter((t) => !estOuverte(t) && garde(t)).sort((a, b) => (b.data.faite_le ?? '').localeCompare(a.data.faite_le ?? ''));
   const cleDate = (t: Tache) => { const d = t.data.echeance; if (!d) return '9999'; if (d < jour) return '0'; if (joursEntre(jour, d) <= 7) return '1'; return d.slice(0, 7); };
   const cles = [...new Set(ouvertes.map((t) => (par === 'date' ? cleDate(t) : t.data.phase ?? 'autre')))].sort((a, b) => (par === 'date' ? a.localeCompare(b) : [...PHASES, 'autre'].indexOf(a as never) - [...PHASES, 'autre'].indexOf(b as never)));
   const nomGroupe = (k: string) => (par === 'phase' ? LIBELLE_PHASE[k as keyof typeof LIBELLE_PHASE] ?? 'Le reste' : k === '0' ? 'En retard' : k === '1' ? 'Cette semaine' : k === '9999' ? 'Sans date' : mois(`${k}-01`));
   const prop = proposerTaches(e); const rdvs = toutes(e, 'rendezvous').filter((x) => x.data.le >= jour).sort((a, b) => (a.data.le + (a.data.heure ?? '')).localeCompare(b.data.le + (b.data.heure ?? '')));
-  const ligne = (t: Tache) => { const bl = bloquantes(e, t); const d = t.data.echeance; return <Ligne key={t.id} marge={<Coche id={t.id} faite={!estOuverte(t)} titre={t.data.titre} />} faible={!estOuverte(t)} titre={<span className={cx(ici === t.id && 'ici')}>{t.data.titre}</span>} detail={[d ? <span key="d" className={cx(estOuverte(t) && d < jour && 'retard')}>{par === 'date' && d >= jour ? dateMoyenne(d) : dateRelative(d, jour)}</span> : null, t.data.statut === 'en_cours' && 'en cours', bl.length > 0 && `après « ${bl[0].data.titre} »`].filter(Boolean).flatMap((x, i) => (i ? [', ', x] : [x]))} droite={<Initiale p={t.data.assignee} />} lien={`#/taches/${t.id}`} />; };
+  const ligne = (t: Tache) => { const bl = bloquantes(e, t); const d = t.data.echeance; return <Ligne key={t.id} marge={<Coche id={t.id} faite={!estOuverte(t)} titre={t.data.titre} />} faible={!estOuverte(t)} ici={ici === t.id} titre={t.data.titre} detail={[d ? <span key="d" className={cx(estOuverte(t) && d < jour && 'retard')}>{par === 'date' && d >= jour ? dateMoyenne(d) : dateRelative(d, jour)}</span> : null, t.data.statut === 'en_cours' && 'en cours', bl.length > 0 && `après « ${bl[0].data.titre} »`].filter(Boolean).flatMap((x, i) => (i ? [', ', x] : [x]))} droite={<Initiale p={t.data.assignee} />} lien={`#/taches/${t.id}`} />; };
   return (
     <Page titre="Tâches" retour="#/plus" actions={<Bouton petit icone={<Plus />} onClick={() => ajouter('tache')}>Tâche</Bouton>}>
       {toutesT.length === 0 ? <Vide titre="Une liste à votre mesure" action={<><Bouton genre="plein" onClick={() => aller('#/taches/proposer')}>Voir les étapes proposées</Bouton><Bouton onClick={() => ajouter('tache')}>Écrire une tâche</Bouton></>}>Selon vos cérémonies et les prestataires envisagés, le carnet propose les étapes utiles. Vous gardez ce que vous voulez.</Vide> : <>
-        <div className="corps defile espace"><Choisir libelle="Pour qui" options={[['tous', 'Tout'], ['moi', 'Moi'], ['autre', autre], ['ensemble', 'À deux']] as const} valeur={pour} onChange={filtrer} /></div>
+        {!ensemble && <div className="corps defile espace"><Choisir libelle="Pour qui" options={[['tous', 'Tout'], ['moi', 'Moi'], ['autre', autre], ['ensemble', 'À deux']] as const} valeur={pour} onChange={filtrer} /></div>}
         <div className="corps barre"><Choisir libelle="Ranger" options={[['date', 'Par date'], ['phase', 'Par étape']] as const} valeur={par} onChange={ranger} />{prop.length > 0 && <Bouton petit genre="texte" onClick={() => aller('#/taches/proposer')}>{pluriel(prop.length, 'étape proposée', 'étapes proposées')}</Bouton>}</div>
         {rdvs.length > 0 && <Section titre="Rendez-vous" action={<Bouton petit genre="texte" onClick={() => ajouter('rendezvous')}>Ajouter</Bouton>}><Liste>{rdvs.map((x) => <Ligne key={x.id} marge={<DateMarge d={x.data.le} />} titre={x.data.titre} detail={[dateRelative(x.data.le, jour), heureFr(x.data.heure), x.data.lieu].filter(Boolean).join(', ')} onClick={() => ouvrir(x.id)} />)}</Liste></Section>}
-        {cles.map((k) => <Section key={k} titre={<span className={cx(k === '0' && 'retard', 'majuscule')}>{nomGroupe(k)}</span>}><Liste>{ouvertes.filter((t) => (par === 'date' ? cleDate(t) : t.data.phase ?? 'autre') === k).sort((a, b) => (a.data.echeance ?? '9').localeCompare(b.data.echeance ?? '9')).map(ligne)}</Liste></Section>)}
+        {ensemble ? <QuiFaitQuoi l={ouvertes} cles={cles} cleDe={(t) => (par === 'date' ? cleDate(t) : t.data.phase ?? 'autre')} nomDe={nomGroupe} retardDe={(k) => par === 'date' && k === '0'} /> : cles.map((k) => <Section key={k} titre={<span className={cx(k === '0' && 'retard', 'majuscule')}>{nomGroupe(k)}</span>}><Liste>{ouvertes.filter((t) => (par === 'date' ? cleDate(t) : t.data.phase ?? 'autre') === k).sort((a, b) => (a.data.echeance ?? '9').localeCompare(b.data.echeance ?? '9')).map(ligne)}</Liste></Section>)}
         {!ouvertes.length && <p className="corps main espace">Rien à faire de ce côté.</p>}
         {faites.length > 0 && <div className="corps espace"><Depliant titre={`Terminées ou sans objet (${faites.length})`}><div className="hors-marge"><Liste>{faites.map(ligne)}</Liste></div></Depliant></div>}
         <div className="corps espace"><Bouton petit icone={<CalendarPlus />} onClick={() => telecharger(ics(evenementsCalendrier(etatCourant())), nomFichier('a deux', 'ics'), 'text/calendar;charset=utf-8')}>Mettre dans mon agenda</Bouton><p className="discret note-bouton">Un fichier à ouvrir avec Google Agenda ou Calendrier : une photo à cet instant, à refaire après de gros changements.</p></div>
@@ -46,6 +46,20 @@ function ListeTaches({ ici }: { ici?: string }) {
       {ajout && <Ajouter type={ajout} onFermer={() => ajouter(null)} />}{rdv && <FicheRendezVous id={rdv} onFermer={() => ouvrir(null)} />}
     </Page>
   );
+}
+/** À l'ordinateur : une colonne par personne. On se répartit la suite en glissant une tâche, ou d'un clic sur un prénom. */
+const COLONNES = [null, 'Rebecca', 'Ensemble', 'Laurent'] as const; type Qui = (typeof COLONNES)[number];
+function QuiFaitQuoi({ l, cles, cleDe, nomDe, retardDe }: { l: Tache[]; cles: string[]; cleDe: (t: Tache) => string; nomDe: (k: string) => string; retardDe: (k: string) => boolean }) {
+  const e = useEtat(); const jour = aujourdhui(); const [survol, survoler] = useState<string | null>(null); const [tiree, tirer] = useState(false); const [ajout, ajouter] = useState<Qui | undefined>(undefined);
+  const nom = (q: Qui) => (q === null ? 'À répartir' : q === 'Ensemble' ? 'À deux' : q); const confier = (id: string, q: Qui) => { const t = fiche(e, 'tache', id); if (t && (t.data.assignee ?? null) !== q) direAvecRetour(q === null ? 'À répartir' : q === 'Ensemble' ? 'À faire à deux' : `Pour ${q}`, agir([modifier(t, { assignee: q })])); };
+  const par = (q: Qui) => l.filter((t) => (t.data.assignee ?? null) === q); const vues = COLONNES.filter((q) => q !== null || tiree || par(null).length > 0);
+  return <div className="colonnes" style={{ '--n': vues.length } as React.CSSProperties}>{vues.map((q) => { const ici = par(q); return <section key={q ?? 'rien'} className={cx('colonne', survol === (q ?? 'rien') && 'survol')} aria-label={`${nom(q)}, ${pluriel(ici.length, 'tâche')}`} style={{ '--encre-place': q === null ? 'var(--ligne-forte)' : encreDe(e, q) } as React.CSSProperties} onDragOver={(x) => { x.preventDefault(); survoler(q ?? 'rien'); }} onDragLeave={(x) => { if (!x.currentTarget.contains(x.relatedTarget as Node)) survoler(null); }} onDrop={(x) => { x.preventDefault(); survoler(null); tirer(false); confier(x.dataTransfer.getData('text/plain'), q); }}>
+    <header><h2>{nom(q)}</h2><span className="discret">{ici.length}</span>{q !== null && <BoutonIcone libelle={`Ajouter une tâche : ${nom(q)}`} onClick={() => ajouter(q)}><Plus /></BoutonIcone>}</header>
+    {cles.map((k) => { const g = ici.filter((t) => cleDe(t) === k).sort((a, b) => (a.data.echeance ?? '9').localeCompare(b.data.echeance ?? '9')); return g.length > 0 && <div key={k}><h3 className={cx('majuscule', retardDe(k) && 'retard')}>{nomDe(k)}</h3><ul>{g.map((t) => { const d = t.data.echeance; const bl = bloquantes(e, t); return <li key={t.id} className="carte-tache" draggable onDragStart={(x) => { x.dataTransfer.setData('text/plain', t.id); x.dataTransfer.effectAllowed = 'move'; setTimeout(() => tirer(true), 0); }} onDragEnd={() => { tirer(false); survoler(null); }}>
+      <Coche id={t.id} faite={false} titre={t.data.titre} /><a href={`#/taches/${t.id}`} draggable={false}><span>{t.data.titre}</span>{(d || bl.length > 0) && <small>{d && <span className={cx(d < jour && 'retard')}>{d < jour ? dateRelative(d, jour) : dateMoyenne(d)}</span>}{bl.length > 0 && `${d ? ', ' : ''}après « ${bl[0].data.titre} »`}</small>}</a>
+      <div className="confier" role="group" aria-label={`Confier « ${t.data.titre} »`}>{(['Rebecca', 'Ensemble', 'Laurent'] as const).filter((x) => x !== q).map((x) => <button key={x} type="button" aria-label={x === 'Ensemble' ? 'À deux' : x} title={x === 'Ensemble' ? 'À faire à deux' : `Pour ${x}`} onClick={() => confier(t.id, x)}><Initiale p={x} /></button>)}</div></li>; })}</ul></div>; })}
+    {!ici.length && <p className="discret">{q === null ? 'Déposez ici ce qui reste à répartir.' : 'Rien pour l’instant.'}</p>}
+  </section>; })}{ajout !== undefined && <Ajouter type="tache" depart={{ assignee: ajout }} onFermer={() => ajouter(undefined)} />}</div>;
 }
 export function FicheRendezVous({ id, onFermer }: { id: string; onFermer: () => void }) {
   const e = useEtat(); const x = fiche(e, 'rendezvous', id); if (!x) return null;

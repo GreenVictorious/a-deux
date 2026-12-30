@@ -1,16 +1,16 @@
 # À deux
 
-Le carnet de mariage de Rebecca et Laurent : une application pour deux téléphones, synchronisée, utilisable sans réseau, et que Claude ou ChatGPT peuvent compléter.
+Le carnet de mariage de Rebecca et Laurent : une application pour vos deux téléphones et pour l’ordinateur, à deux devant le même écran. Synchronisée, utilisable sans réseau, et que Claude ou ChatGPT peuvent compléter.
 
 | Document | Pour quoi faire |
 | --- | --- |
-| [docs/GUIDE.md](docs/GUIDE.md) | Mettre en ligne, inviter, installer l’icône, sauvegarder |
+| [docs/GUIDE.md](docs/GUIDE.md) | Mettre en ligne, inviter, installer l’icône, s’en servir à deux sur l’ordinateur, sauvegarder |
 | [docs/ASSISTANTS.md](docs/ASSISTANTS.md) | Relier Claude ou ChatGPT et vérifier la première modification |
 | [docs/CONTRAT.md](docs/CONTRAT.md) | Le format d’échange `mariage.v1`, produit depuis le code |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Comment c’est construit, et pourquoi |
 | [ETAT.md](ETAT.md) | Ce qui est livré, ce qui a été vérifié, ce qui reste |
 
-## Sur un ordinateur
+## Développer
 
 Il faut Node 22.18 ou plus récent. Docker seulement pour la base locale.
 

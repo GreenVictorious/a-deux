@@ -41,14 +41,30 @@ Tout le monde peut ouvrir l’adresse et voir l’écran de connexion ou la dém
 2. Répondez aux quelques questions, ou touchez « Plus tard ».
 3. Plus, Réglages, **Inviter Rebecca**, « Envoyer ». Le lien vaut sept jours et une seule utilisation.
 4. Rebecca l’ouvre, choisit son adresse et son mot de passe : elle arrive sur le même carnet.
+   Si vous êtes ensemble devant l’ordinateur, pas besoin de lien : en bas à gauche, « Rebecca est là ? », et elle crée son accès sur place.
 5. Pour vérifier : que l’un ajoute une idée avec le bouton rond. Elle apparaît chez l’autre sans recharger.
 
-## 6. L’icône sur chaque téléphone
+## 6. L’icône sur chaque appareil
 
 - **Android, Chrome** : Plus, Réglages, « Installer l’application ». Ou menu ⋮, « Installer l’application ».
 - **iPhone, Safari** : bouton Partager, « Sur l’écran d’accueil ». Ouvrez ensuite l’icône et connectez-vous une fois.
+- **Ordinateur, Chrome ou Edge** : l’icône d’installation, à droite de la barre d’adresse. Le carnet s’ouvre dans sa propre fenêtre.
+- **Mac, Safari** : Fichier, « Ajouter au Dock ».
 
-## 7. L’assistant
+## 7. À deux devant l’ordinateur
+
+En bas à gauche, deux places. L’un est connecté ; l’autre touche son prénom et tape **son** mot de passe, une seule fois.
+
+- **Vos avis côte à côte.** Chacun répond sur sa ligne. Sa réponse part avec son propre compte, jamais avec celui de l’autre.
+- **Qui tient le clavier ?** Ce qui s’ajoute ou se modifie porte son nom. Touchez l’autre prénom pour passer le clavier.
+- **Votes en secret.** L’écran ne montre que la personne au clavier, puis propose « Au tour de ».
+- **En partant**, surtout sur un ordinateur prêté : touchez le prénom qui tient le clavier, puis « Rebecca s’en va » ou « Laurent s’en va ». Son compte et son carnet quittent l’appareil. « Se déconnecter » fait partir les deux.
+
+À la souris, glissez une tâche vers la personne qui s’en charge, un prénom vers une table, un devis sur la fiche d’un prestataire. Au clavier : `Ctrl K` pour trouver, `N` pour ajouter, `Échap` pour fermer.
+
+En vadrouille, le téléphone suffit : le carnet s’ouvre sans réseau, vos ajouts attendent et partent au retour de la connexion.
+
+## 8. L’assistant
 
 Suivez [ASSISTANTS.md](ASSISTANTS.md).
 
@@ -56,7 +72,7 @@ Suivez [ASSISTANTS.md](ASSISTANTS.md).
 
 - **Sauvegarder** : une fois par mois, Plus, Réglages, « Sauvegarder ». L’archive contient tout le carnet, des tableaux CSV et les fichiers. Rangez-la dans un endroit privé. Le plan gratuit de Supabase ne fait pas de sauvegarde à votre place.
 - **Restaurer** : même endroit, « Restaurer ». L’app montre d’abord ce qui va changer. Vous pouvez ne remettre que ce qui manque, ou revenir à l’état sauvegardé.
-- **Mot de passe oublié** : depuis l’autre téléphone, Plus, Réglages, « Lien de secours ».
+- **Mot de passe oublié** : depuis l’appareil de l’autre, Réglages, « Lien de secours ».
 - **Téléphone perdu** : créez un « Lien de secours » depuis l’autre téléphone et choisissez un nouveau mot de passe. Le téléphone perdu est déconnecté en une heure au plus. Ce qu’il avait déjà gardé pour marcher sans réseau y reste, derrière son écran verrouillé : effacez-le aussi à distance avec Google ou Apple.
 - **Mettre à jour** : chaque envoi sur `main` vérifie, met la base à niveau et publie. L’app propose alors la nouvelle version.
 

@@ -34,7 +34,7 @@ export function Ajouter({ onFermer, type, depart, idee }: { onFermer: () => void
   return (
     <Feuille titre="Ajouter" onFermer={onFermer}>
       <form className="note-libre" onSubmit={note}>
-        <textarea autoFocus rows={3} value={b.v.t} onChange={(x) => b.changer({ t: x.target.value })} placeholder="Une idée, un lien, une chose à ne pas oublier…" aria-label="Note rapide" onKeyDown={(x) => { if (x.key === 'Enter' && (x.metaKey || x.ctrlKey)) note(); }} />
+        <textarea data-depart="" rows={3} value={b.v.t} onChange={(x) => b.changer({ t: x.target.value })} placeholder="Une idée, un lien, une chose à ne pas oublier…" aria-label="Note rapide" onKeyDown={(x) => { if (x.key === 'Enter' && (x.metaKey || x.ctrlKey)) note(); }} onPaste={(x) => { const f = [...x.clipboardData.files]; if (f.length) { x.preventDefault(); void photos(f); } }} />
         <div className="actions"><BoutonFichier photo libelle="Photo" onFichiers={(f) => void photos(f)} /><Bouton genre="plein" type="submit" disabled={!b.v.t.trim()}>Garder</Bouton></div>
       </form>
       <h3 className="ou">Ou directement</h3>

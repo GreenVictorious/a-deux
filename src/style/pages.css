@@ -11,7 +11,7 @@
 .choix { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; } .votes { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; max-width: 420px; border-radius: var(--rayon); box-shadow: inset 0 0 0 1.4px var(--ligne-forte); background: var(--papier); overflow: hidden; }
 .votes button { min-height: 46px; text-align: center; font-weight: 560; font-size: .94rem; padding: 0 4px; transition: background .15s; } .votes button + button { border-left: 1px solid var(--ligne); } .votes [aria-checked=true] { background: var(--mienne); color: #fff; border-color: transparent; } .votes [aria-checked=true] + button { border-color: transparent; }
 .avis-autre { font-size: .95rem; } .avis-autre q { display: block; quotes: none; margin-top: 2px; } .mon-commentaire { text-align: left; } .mon-mot { width: 100%; display: grid; gap: 10px; }
-.accord { display: flex; gap: 14px; align-items: flex-start; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--ligne); width: 100%; }  .accord > div { display: grid; justify-items: start; flex: 1; } .accord p { color: var(--encre-2); font-size: .93rem; } .accord .bouton { margin-top: 9px; } .accord .bouton.texte { margin-top: 2px; } .accord.a_revoir strong, .statut.a_revoir { color: var(--alerte); }
+.accord { display: flex; gap: 14px; align-items: flex-start; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--ligne); width: 100%; }  .accord > div { display: grid; justify-items: start; flex: 1; } .accord p { color: var(--encre-2); font-size: .93rem; } .accords { display: flex; flex-wrap: wrap; gap: 0 10px; } .accord .bouton { margin-top: 9px; } .accord .bouton.texte { margin-top: 2px; } .accord.a_revoir strong, .statut.a_revoir { color: var(--alerte); }
 .statut { font-size: .84rem; font-weight: 580; color: var(--encre-2); white-space: nowrap; } .statut.accord, .statut.reserve { color: var(--encre); } .signe-choix { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; font-weight: 560; }
 
 /* ── Ajouter ── */
@@ -29,4 +29,6 @@
 
 
 /* ── Petits téléphones ── */
-@media (max-width: 385px) { .ouverture-page { margin-top: -4px; } .votes button { font-size: .87rem; padding: 0 1px; } }
+/* « Mercredi 30 septembre » et l'état de la synchronisation ne tiennent pas sur la même ligne. */
+@media (max-width: 480px) { .ouverture-page { margin-top: -6px; } }
+@media (max-width: 385px) { .votes button { font-size: .87rem; padding: 0 1px; } }

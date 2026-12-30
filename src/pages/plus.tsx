@@ -7,18 +7,19 @@ import { creer, modifier, uid } from '../domaine/metier.ts';
 import { estOuverte } from '../domaine/taches.ts';
 import { fiche, monProfil, projet, toutes, type Fiche } from '../domaine/types.ts';
 import { Ajouter, type Neuf } from '../ui/ajouter.tsx';
-import { Bouton, Feuille, Ligne, Liste, Page, Prenom, Section, Vide } from '../ui/base.tsx';
+import { Bouton, BoutonIcone, Feuille, Ligne, Liste, Page, Prenom, Section, Vide } from '../ui/base.tsx';
 import { Champ } from '../ui/champs.tsx';
 import { dire, direAvecRetour } from '../ui/messages.ts';
 import { Photo } from '../ui/pieces.tsx';
 import { aller } from '../ui/route.ts';
+import { demanderTrouver } from '../ui/trouver.tsx';
 import { AValider } from './assistants.tsx';
 
 export function PagePlus() {
   const e = useEtat(); const boite = toutes(e, 'idee').filter((i) => (i.data.statut ?? 'a_classer') === 'a_classer').length + e.propositions.filter((p) => p.statut === 'en_attente').length; const v = toutes(e, 'prestataire'); const t = toutes(e, 'tache').filter(estOuverte).length; const p = projet(e);
   const l = (lien: string, icone: ReactNode, titre: string, detail?: string, n?: number) => <Ligne marge={<span className="icone-marge">{icone}</span>} titre={titre} detail={detail} lien={lien} droite={n ? <b className="pastille-nombre">{n}</b> : undefined} chevron />;
   return (
-    <Page titre="Plus">
+    <Page titre="Plus" actions={<BoutonIcone libelle="Trouver dans le carnet" onClick={demanderTrouver}><Search /></BoutonIcone>}>
       <Section titre="Choisir"><Liste>{l('#/rechercher', <Search />, 'Rechercher un prestataire')}{l('#/prestataires', <Store />, 'Nos prestataires', v.length ? `${pluriel(v.length, 'fiche')}, ${pluriel(v.filter((x) => x.data.statut === 'retenu').length, 'réservé')}` : undefined)}{l('#/comparer', <Scale />, 'Comparer des offres')}{l('#/style', <Palette />, 'Notre style')}</Liste></Section>
       <Section titre="Avancer"><Liste>{l('#/a-classer', <Inbox />, 'À classer', 'Idées, liens et photos notés au vol', boite)}{l('#/taches', <ListChecks />, 'Tâches', t ? pluriel(t, 'ouverte') : undefined)}{l('#/semaine', <Eye />, 'Le point de la semaine')}{l('#/jour-j', <CalendarHeart />, 'Le jour J')}</Liste></Section>
       <Section titre="Garder"><Liste>{l('#/documents', <FolderOpen />, 'Documents')}{l('#/historique', <History />, 'Historique', 'Qui a changé quoi, et revenir en arrière')}{l('#/assistants', <Sparkles />, 'Assistants', 'Claude et ChatGPT')}{l('#/reglages', <Settings />, 'Réglages', p?.data.date ? undefined : 'Date, moments, accès, sauvegarde')}</Liste></Section>

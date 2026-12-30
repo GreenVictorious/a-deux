@@ -3,7 +3,8 @@ import { ShieldCheck } from 'lucide-react';
 import { leTransport, useEtat } from '../donnees/carnet.ts';
 import { configure, rejoindre, sb, seConnecter } from '../donnees/supabase.ts';
 import { PROFILS, type Profil } from '../domaine/schema.ts';
-import { Bouton, Choisir, cx, DeuxEncres, Note } from '../ui/base.tsx';
+import { monProfil } from '../domaine/types.ts';
+import { Bouton, Choisir, cx, DeuxEncres, Note, Prenom } from '../ui/base.tsx';
 import { Etiquette } from '../ui/champs.tsx';
 
 const Cadre = ({ children, titre }: { children: React.ReactNode; titre?: string }) => <main className="seuil"><DeuxEncres taille={64} titre="À deux" /><h1>{titre ?? 'À deux'}</h1>{children}</main>;
@@ -36,7 +37,7 @@ export function Connexion({ onDemo, consentement }: { onDemo: () => void; consen
         {vue === 'connexion' ? <><Bouton genre="texte" onClick={() => aider(!aide)}>Mot de passe oublié</Bouton><Bouton genre="texte" onClick={() => voir('rejoindre')}>J’ai un code</Bouton></> : <Bouton genre="texte" onClick={() => voir('connexion')}>J’ai déjà un compte</Bouton>}
         {!consentement && <Bouton genre="texte" onClick={onDemo}>Voir la démonstration</Bouton>}
       </div>
-      {aide && <Note>Depuis l’autre téléphone : Plus, Réglages, « Lien de secours ». Ce lien permet de choisir un nouveau mot de passe sans rien perdre.</Note>}
+      {aide && <Note>Depuis le carnet de l’autre : Réglages, Accès, « Lien de secours ». Ce lien permet de choisir un nouveau mot de passe sans rien perdre.</Note>}
     </Cadre>
   );
 }
@@ -68,7 +69,7 @@ export function Consentement() {
     <Cadre titre={d ? `${d.client.name || 'Un assistant'} demande un accès` : 'Demande d’accès'}>
       {erreur && <Note genre="alerte">{erreur}</Note>}
       {d && <>
-        <p>Pour agir dans le carnet en votre nom, depuis vos conversations.{vers && <> Retour vers <strong>{vers}</strong>.</>}</p>
+        <p>Pour agir dans le carnet au nom de <Prenom p={monProfil(e)} />, depuis ses conversations.{vers && <> Retour vers <strong>{vers}</strong>.</>}</p>
         <Etiquette libelle="Il pourra"><Choisir libelle="Étendue de l’accès" options={[['ecriture', 'Lire et ajouter'], ['lecture', 'Lire seulement']] as const} valeur={portee} onChange={choisir} /></Etiquette>
         <ul className="consentement">
           <li>Lire le projet, les prestataires, les tâches, le budget, les décisions et le nom des invités.</li>

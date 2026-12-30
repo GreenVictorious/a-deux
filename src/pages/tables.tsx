@@ -5,7 +5,7 @@ import { pluriel } from '../domaine/format.ts';
 import { alertesPlacement, compterMoment, nomInvite, occupants, presence, tablesDuMoment, type Invite } from '../domaine/invites.ts';
 import { creer, modifier, supprimer } from '../domaine/metier.ts';
 import { fiche, toutes, type Fiche } from '../domaine/types.ts';
-import { BarreLot, Bouton, Confirmer, cx, encreDe, Feuille, Page, Section, Vide } from '../ui/base.tsx';
+import { BarreLot, Bouton, Confirmer, cx, encreDe, Feuille, Page, Section, useLarge, Vide } from '../ui/base.tsx';
 import { Champ } from '../ui/champs.tsx';
 import { direAvecRetour } from '../ui/messages.ts';
 import { Partager } from '../ui/partager.tsx';
@@ -18,7 +18,7 @@ function Dessin({ t, gens }: { t: Fiche<'table'>; gens: Invite[] }) {
   return <svg width={l} height={84} viewBox={`0 0 ${l} 84`} aria-hidden className="dessin-table">{rect ? <rect x="10" y="24" width={l - 20} height="36" rx="4" /> : <circle cx="42" cy="42" r="23" />}{Array.from({ length: n }, (_, i) => { const [x, y] = place(i); const g = gens[i]; return <circle key={i} className={cx('chaise', i >= t.data.capacite && 'en-trop')} cx={x} cy={y} r={rect ? 5 : 5.6} style={g ? { fill: g.data.cote === 'Ensemble' || !g.data.cote ? 'var(--encre)' : encreDe(e, g.data.cote), stroke: 'none' } : undefined} />; })}</svg>;
 }
 export function Tables() {
-  const e = useEtat(); const [m, choisir] = useMoment((x) => x.data.repas === 'assis' || x.data.repas === 'buffet'); const [choisis, selectionner] = useState<Set<string>>(new Set()); const [edite, editer] = useState<string | null>(null); const [survol, survoler] = useState<string | null>(null); const [partage, partager] = useState(false);
+  const e = useEtat(); const large = useLarge(); const [m, choisir] = useMoment((x) => x.data.repas === 'assis' || x.data.repas === 'buffet'); const [choisis, selectionner] = useState<Set<string>>(new Set()); const [edite, editer] = useState<string | null>(null); const [survol, survoler] = useState<string | null>(null); const [partage, partager] = useState(false);
   const tables = tablesDuMoment(e, m); const ids = new Set(tables.map((t) => t.id)); const alertes = alertesPlacement(e, m).filter((a) => a.genre !== 'sans_place'); const c = compterMoment(e, m);
   const attendus = toutes(e, 'invite').filter((i) => ['present', 'en_attente', 'a_inviter'].includes(presence(i, m))); const sans = attendus.filter((i) => !ids.has(i.data.tables?.[m] ?? ''));
   const parFoyer = useMemo(() => { const g = new Map<string, Invite[]>(); for (const i of sans) { const k = i.data.foyer_id ?? i.id; g.set(k, [...(g.get(k) ?? []), i]); } return [...g]; }, [sans.map((x) => x.id).join()]); // eslint-disable-line
@@ -31,7 +31,7 @@ export function Tables() {
   return (
     <Page titre="Invités" large actions={tables.length > 0 && <Bouton petit icone={<Share2 />} onClick={() => partager(true)}>Placement</Bouton>}>
       <OngletsInvites ici="tables" /><ChoixMoment valeur={m} onChange={(x) => { selectionner(new Set()); choisir(x); }} filtre={(x) => x.data.repas === 'assis' || x.data.repas === 'buffet'} />
-      <p className="corps discret espace">{pluriel(c.previsionnel, 'personne attendue', 'personnes attendues')}, {pluriel(tables.reduce((n, t) => n + t.data.capacite, 0), 'place')} sur {pluriel(tables.length, 'table')}. Touchez des prénoms, puis une table.</p>
+      <p className="corps discret espace">{pluriel(c.previsionnel, 'personne attendue', 'personnes attendues')}, {pluriel(tables.reduce((n, t) => n + t.data.capacite, 0), 'place')} sur {pluriel(tables.length, 'table')}. {large ? 'Glissez un prénom vers une table, ou choisissez-en plusieurs, puis la table.' : 'Touchez des prénoms, puis une table.'}</p>
       {alertes.length > 0 && <ul className="corps alertes-table">{alertes.map((a) => <li key={a.message}><button type="button" onClick={() => selectionner(new Set(a.invites.map((i) => i.id)))}>{a.message}</button></li>)}</ul>}
       <div className="plan corps">
         <section className={cx('attente-table', survol === 'aucune' && 'survol')} {...cible(null)}><h2>Sans place <span className="discret">{sans.length}</span></h2>{sans.length ? parFoyer.map(([k, l]) => <div className="groupe" key={k}>{l.length > 1 && <button type="button" className="lien-foyer" onClick={() => basculer(l.map((i) => i.id))}>{fiche(e, 'foyer', k)?.data.nom ?? ''}</button>}<div className="personnes">{l.map(personne)}</div></div>) : <p className="main">Tout le monde a une place.</p>}</section>

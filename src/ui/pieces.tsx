@@ -53,14 +53,31 @@ export function BoutonFichier({ onFichiers, libelle = 'Photo ou document', photo
   const r = useRef<HTMLInputElement>(null);
   return <><input ref={r} type="file" hidden multiple accept={photo ? 'image/*' : 'image/*,application/pdf,.docx,.xlsx,.txt,.csv'} data-fichier onChange={(x) => { const f = [...(x.target.files ?? [])]; x.target.value = ''; if (f.length) onFichiers(f); }} /><Bouton genre={genre} petit={petit} icone={photo ? <Camera /> : <Paperclip />} onClick={() => r.current?.click()}>{libelle}</Bouton></>;
 }
+/**
+ * À l'ordinateur : déposer un devis ou une photo n'importe où sur la fiche, ou coller une image copiée.
+ * Le premier bloc de pièces de la page ou de la feuille reçoit le tout.
+ */
+function useDepot(ref: React.RefObject<HTMLElement | null>, onFichiers: (f: File[]) => void, actif: boolean) {
+  const recevoir = useRef(onFichiers); recevoir.current = onFichiers;
+  useEffect(() => {
+    const zone = ref.current?.closest<HTMLElement>('dialog, .page'); if (!actif || !zone || zone.dataset.depot !== undefined) return; zone.dataset.depot = '';
+    const porte = (x: DragEvent) => !!x.dataTransfer?.types.includes('Files');
+    const survol = (x: DragEvent) => { if (!porte(x)) return; x.preventDefault(); x.dataTransfer!.dropEffect = 'copy'; zone.dataset.depot = 'survol'; };
+    const sortie = (x: DragEvent) => { if (!zone.contains(x.relatedTarget as Node)) zone.dataset.depot = ''; };
+    const depot = (x: DragEvent) => { if (!porte(x)) return; x.preventDefault(); zone.dataset.depot = ''; const f = [...x.dataTransfer!.files]; if (f.length) recevoir.current(f); };
+    const coller = (x: ClipboardEvent) => { const f = [...(x.clipboardData?.files ?? [])]; const d = [...document.querySelectorAll('dialog[open]')].at(-1); if (!f.length || (d ?? zone) !== zone) return; x.preventDefault(); recevoir.current(f); };
+    zone.addEventListener('dragover', survol); zone.addEventListener('dragleave', sortie); zone.addEventListener('drop', depot); document.addEventListener('paste', coller);
+    return () => { delete zone.dataset.depot; zone.removeEventListener('dragover', survol); zone.removeEventListener('dragleave', sortie); zone.removeEventListener('drop', depot); document.removeEventListener('paste', coller); };
+  }, [actif]); // eslint-disable-line
+}
 export const documentsDe = (e: ReturnType<typeof useEtat>, id: string) => toutes(e, 'document').filter((d) => d.data.lie_id === id).sort((a, b) => b.cree_le.localeCompare(a.cree_le));
 export function Pieces({ lie, categorie, libelle, sansAjout }: { lie: string; categorie?: Categorie; libelle?: string; sansAjout?: boolean }) {
-  const e = useEtat(); const l = documentsDe(e, lie); const [vue, voir] = useState<string | null>(null); const im = l.filter(estImage); const autres = l.filter((d) => !estImage(d));
+  const e = useEtat(); const l = documentsDe(e, lie); const [vue, voir] = useState<string | null>(null); const im = l.filter(estImage); const autres = l.filter((d) => !estImage(d)); const zone = useRef<HTMLDivElement>(null); const recevoir = (f: File[]) => f.forEach((x) => void ajouterFichier(x, { lie, categorie })); useDepot(zone, recevoir, !sansAjout);
   return (
-    <div className="pieces">
+    <div className="pieces" ref={zone}>
       {im.length > 0 && <div className="vignettes">{im.map((d) => <button key={d.id} type="button" onClick={() => voir(d.id)} aria-label={`Voir ${d.data.nom}`}><Photo id={d.id} /></button>)}</div>}
       {autres.map((d) => <div className="piece" key={d.id}><FileText aria-hidden /><button type="button" className="lien" onClick={() => void ouvrirDocument(d)}>{d.data.nom}<ExternalLink aria-hidden /></button><BoutonIcone libelle={`Retirer ${d.data.nom}`} onClick={() => direAvecRetour('Document retiré', agir([supprimer(d)]))}><Trash2 /></BoutonIcone></div>)}
-      {!sansAjout && <BoutonFichier petit libelle={libelle} onFichiers={(f) => f.forEach((x) => void ajouterFichier(x, { lie, categorie }))} />}
+      {!sansAjout && <div className="actions"><BoutonFichier petit libelle={libelle} onFichiers={recevoir} /><span className="discret seulement-large">ou déposez-les ici, ou collez une image</span></div>}
       {vue && <VoirPhoto id={vue} onFermer={() => voir(null)} />}
     </div>
   );

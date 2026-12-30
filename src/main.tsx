@@ -5,6 +5,7 @@ import '@fontsource-variable/playwrite-fr-moderne/index.css';
 import './style/base.css';
 import './style/pages.css';
 import './style/ecrans.css';
+import './style/ordinateur.css';
 import { App } from './App.tsx';
 import './donnees/installation.ts';
 import { surveillerVersion } from './donnees/version.ts';

@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, Palette, Search } from 'lucide-react';
-import { useEtat } from '../donnees/carnet.ts';
+import { useEtat, useStatut } from '../donnees/carnet.ts';
 import { agir } from '../donnees/carnet.ts';
 import { alertes, nouveautes, raconter } from '../domaine/alertes.ts';
 import { echeances } from '../domaine/budget.ts';
-import { attendentMonAvis, lienFiche, nomFiche } from '../domaine/decisions.ts';
+import { attendentUnAvis, lienFiche, nomFiche } from '../domaine/decisions.ts';
 import { ajouterJours, aujourdhui, compteARebours, dateJour, dateMoyenne, dateRelative, euros, heureFr, joursEntre, jourNum, moisCourt } from '../domaine/format.ts';
 import { modifier } from '../domaine/metier.ts';
 import { prochainesActions } from '../domaine/taches.ts';
@@ -29,7 +29,7 @@ export function Accueil() {
   const vu = e.membres.find((m) => m.user_id === e.moi)?.vu_seq ?? 0; if (visite?.moi !== e.moi) visite = { moi: e.moi, seq: vu };
   const nouveau = useMemo(() => raconter(e, nouveautes({ ...e, membres: e.membres.map((m) => (m.user_id === e.moi ? { ...m, vu_seq: visite!.seq } : m)) })), [e]);
   const actions = prochainesActions(e, 3, jour); const paiements = echeances(e, jour); const prochain = paiements[0]; const retards = paiements.filter((x) => x.retard).length;
-  const avis = attendentMonAvis(e); const urgences = alertes(e, jour).filter((a) => a.gravite === 2 && !a.id.startsWith(prochain?.paiement.id ?? '-') && !a.action.lien.startsWith('#/taches')).slice(0, 2);
+  const { duo } = useStatut(); const avis = attendentUnAvis(e, duo); const urgences = alertes(e, jour).filter((a) => a.gravite === 2 && !a.id.startsWith(prochain?.paiement.id ?? '-') && !a.action.lien.startsWith('#/taches')).slice(0, 2);
   const rdv = toutes(e, 'rendezvous').filter((r) => r.data.le >= jour && r.data.le <= ajouterJours(jour, 14)).sort((a, b) => a.data.le.localeCompare(b.data.le));
   const retenue = toutes(e, 'planche').find((x) => x.data.statut === 'retenue') ?? toutes(e, 'planche').find((x) => x.data.couverture_id); const calme = !actions.some((a) => a.retard || (a.date && joursEntre(jour, a.date) <= 7)) && !retards && !avis.length && !urgences.length;
   const d = p.data;
@@ -49,7 +49,7 @@ export function Accueil() {
           : <p className="corps discret">Aucune tâche ouverte. <a href="#/taches/proposer">Composer notre liste</a></p>}
       </Section>
 
-      {avis.length > 0 && <Section titre={<>{autre ? <Prenom p={autre.profil} /> : 'L’autre'} attend votre avis</>} action={avis.length > 2 && <Bouton genre="texte" petit onClick={() => aller('#/decider')}>Voir les {avis.length}</Bouton>}><Liste>{avis.slice(0, 2).map(({ f, choix, raison }) => <Ligne key={f.id} marge={<SigneChoix sujet={f.id} taille={18} />} titre={nomFiche(e, f)} detail={choix.statut === 'a_revoir' ? raison : undefined} lien={lienFiche(f)} chevron>{f.type !== 'decision' || !Array.isArray(f.data.options) ? <BlocChoix sujet={f.id} accord={false} compact commentaire={false} /> : null}</Ligne>)}</Liste></Section>}
+      {avis.length > 0 && <Section titre={duo ? 'Il manque un avis' : <>{autre ? <Prenom p={autre.profil} /> : 'L’autre'} attend votre avis</>} action={avis.length > 2 && <Bouton genre="texte" petit onClick={() => aller('#/decider')}>Voir les {avis.length}</Bouton>}><Liste>{avis.slice(0, 2).map(({ f, choix, raison }) => <Ligne key={f.id} marge={<SigneChoix sujet={f.id} taille={18} />} titre={nomFiche(e, f)} detail={choix.statut === 'a_revoir' ? raison : undefined} lien={lienFiche(f)} chevron>{f.type !== 'decision' || !Array.isArray(f.data.options) ? <BlocChoix sujet={f.id} accord={false} compact commentaire={false} /> : null}</Ligne>)}</Liste></Section>}
 
       </div><div>
       {(prochain || rdv.length > 0) && <Section titre="Au calendrier"><Liste>

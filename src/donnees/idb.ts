@@ -37,3 +37,5 @@ export async function ecrire(m: Magasin, cle: string, v: unknown): Promise<void>
 }
 export async function effacer(m: Magasin, cle: string): Promise<void> { memoire[m].delete(cle); await faire(m, 'readwrite', (s) => { s.delete(cle); }).catch(() => undefined); }
 export async function toutEffacer() { for (const m of ['cache', 'file', 'fichiers'] as const) { memoire[m].clear(); await faire(m, 'readwrite', (s) => { s.clear(); }); } }
+/** Le carnet gardé ici pour l'autre profil, quand il quitte cet ordinateur. */
+export const effacerBase = (nom: string) => new Promise<void>((ok) => { try { const r = indexedDB.deleteDatabase(nom); r.onsuccess = r.onerror = r.onblocked = () => ok(); } catch { ok(); } });

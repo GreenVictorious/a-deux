@@ -42,6 +42,8 @@ test('hors réseau : tout reste lisible, la saisie attend, puis part', async () 
   await cl.setOffline(true); await L.reload(); await expect(L.locator('.navigation')).toBeVisible(); await va(L, '#/invites'); await expect(L.getByText('Hélène').first()).toBeVisible();
   await va(L, '#/'); await L.getByRole('button', { name: 'Ajouter', exact: true }).first().click(); await L.getByLabel('Note rapide').fill('Demander un devis pour la tente'); await L.getByRole('button', { name: 'Garder' }).click();
   await expect(temoin(L, '1 en attente')).toBeVisible(); await image(L, 'hors-reseau'); await L.reload(); await expect(temoin(L, '1 en attente')).toBeVisible();
+  // En vadrouille depuis plus d'une heure : le jeton est périmé et le réseau absent. Le carnet s'ouvre quand même, rien ne se perd.
+  await L.evaluate(() => { const s = JSON.parse(localStorage['a-deux-session']); s.expires_at = Math.floor(Date.now() / 1000) - 7200; localStorage['a-deux-session'] = JSON.stringify(s); }); await L.reload(); await expect(L.locator('.navigation')).toBeVisible({ timeout: 3000 }); await expect(temoin(L, '1 en attente')).toBeVisible(); await L.waitForTimeout(2000); await expect(L.locator('.navigation')).toBeVisible();
   await cl.setOffline(false); await expect(temoin(L, 'Enregistré')).toBeVisible({ timeout: 20_000 });
   await va(R, '#/a-classer'); await expect(R.getByText('Demander un devis pour la tente')).toBeVisible();
 });

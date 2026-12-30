@@ -106,6 +106,11 @@ export function attendentMonAvis(e: Etat): { f: FicheBrute; choix: EtatChoix; ra
     return [{ f, choix: c, raison: c.statut === 'a_revoir' ? 'Un élément important a changé' : `${autre} a donné son avis` }];
   });
 }
+/** À deux devant le même écran : tout sujet où il manque l'avis de l'un ou de l'autre. */
+export function attendentUnAvis(e: Etat, duo: string | null) {
+  const mien = attendentMonAvis(e); if (!duo) return mien; const vus = new Set(mien.map((x) => x.f.id));
+  return [...mien, ...attendentMonAvis({ ...e, moi: duo }).filter((x) => !vus.has(x.f.id))];
+}
 export const nomFiche = (e: Etat, f: FicheBrute | Fiche | undefined): string => {
   if (!f) return 'Fiche supprimée';
   const d = f.data as Record<string, unknown>;

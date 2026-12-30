@@ -2,17 +2,17 @@ import { useState } from 'react';
 import { CalendarPlus, Copy, ExternalLink, FileText, Mail, MapPin, Phone, Plus, Scale, Search, Trash2 } from 'lucide-react';
 import { agir, useEtat } from '../donnees/carnet.ts';
 import { questionsAPoser } from '../domaine/comparaison.ts';
-import { devisDe, etatChoix, offreCourante } from '../domaine/decisions.ts';
+import { devisDe, etatChoix, LIBELLE_AVIS, offreCourante } from '../domaine/decisions.ts';
 import { montantDevis } from '../domaine/budget.ts';
 import { aujourdhui, cleTexte, dateCourte, dateMoyenne, dateRelative, euros, heureFr, pluriel } from '../domaine/format.ts';
 import { creer, modifier, supprimer, supprimerAvecSuite } from '../domaine/metier.ts';
 import { courriel, lienCarte } from '../domaine/recherche.ts';
 import { TYPES } from '../domaine/schema.ts';
 import { estOuverte } from '../domaine/taches.ts';
-import { fiche, toutes, type Etat, type Fiche } from '../domaine/types.ts';
+import { fiche, toutes, type Etat, type Fiche, type ValeurAvis } from '../domaine/types.ts';
 import { Ajouter, type Neuf } from '../ui/ajouter.tsx';
 import { BlocChoix, SigneChoix } from '../ui/avis.tsx';
-import { BarreLot, Bouton, BoutonIcone, Choisir, Confirmer, cx, Depliant, DoublePage, Feuille, Ligne, Liste, Note, Page, Section, Vide } from '../ui/base.tsx';
+import { BarreLot, Bouton, BoutonIcone, Choisir, Confirmer, cx, Depliant, DoublePage, encreDe, Feuille, Ligne, Liste, Note, Page, Section, useLarge, Vide } from '../ui/base.tsx';
 import { Champ, ChampNeuf, Etiquette } from '../ui/champs.tsx';
 import { copier } from '../ui/fichiers.ts';
 import { direAvecRetour } from '../ui/messages.ts';
@@ -24,13 +24,13 @@ import { FicheDevis } from './devis.tsx';
 type V = Fiche<'prestataire'>;
 export const STATUTS = TYPES.prestataire.champs.statut.valeurs; const RANG = ['retenu', 'option', 'devis_recu', 'visite', 'contacte', 'a_contacter', 'piste', 'ecarte'];
 export function Prestataires() {
-  const r = useRoute(); const e = useEtat(); const v = fiche(e, 'prestataire', r.chemin[1]); const d = r.chemin[2] === 'devis' ? fiche(e, 'devis', r.chemin[3]) : undefined;
+  const r = useRoute(); const e = useEtat(); const large = useLarge(); const v = fiche(e, 'prestataire', r.chemin[1]); const d = r.chemin[2] === 'devis' ? fiche(e, 'devis', r.chemin[3]) : undefined;
   const detail = v ? (d ? <FicheDevis key={d.id} d={d} v={v} /> : <FichePrestataire key={v.id} v={v} courrielOuvert={r.chemin[2] === 'courriel'} />) : r.chemin[1] ? <Page titre="Fiche introuvable" retour="#/prestataires"><Vide titre="Ce prestataire n’existe plus." /></Page> : null;
-  return <DoublePage liste={<ListePrestataires ici={v?.id} cat={r.q.get('cat')} />} detail={detail} vide={<Vide titre="Ouvrez une fiche">Devis, visites, échanges et questions : tout se retrouve sur la page de chaque prestataire.</Vide>} />;
+  return <DoublePage ensemble liste={<ListePrestataires ici={v?.id} cat={r.q.get('cat')} ensemble={large && !detail} />} detail={detail} />;
 }
 export const prixAffiche = (e: Etat, v: V) => { const o = offreCourante(e, v.id); const m = o ? montantDevis(e, o) : null; return m === null ? null : `${euros(m)}${o?.data.ttc === 'ttc' ? '' : o?.data.ttc === 'ht' ? ' HT' : ' (TTC ?)'}`; };
 export const photoDe = (e: Etat, v: V) => v.data.photos?.[0] ?? toutes(e, 'document').find((d) => d.data.lie_id === v.id && d.data.mime?.startsWith('image/'))?.id;
-function ListePrestataires({ ici, cat }: { ici?: string; cat: string | null }) {
+function ListePrestataires({ ici, cat, ensemble }: { ici?: string; cat: string | null; ensemble: boolean }) {
   const e = useEtat(); const l = toutes(e, 'prestataire'); const [c, choisir] = useState(cat ?? 'tous'); const [q, chercher] = useState(''); const [ajout, ajouter] = useState(false); const [choix, comparer] = useState<string[] | null>(null); const cats = [...new Set(l.map((v) => v.data.categorie))].sort((a, b) => a.localeCompare(b, 'fr'));
   const vus = l.filter((v) => (c === 'tous' || v.data.categorie === c) && (!q || cleTexte(`${v.data.nom} ${v.data.ville ?? ''} ${v.data.categorie}`).includes(cleTexte(q)))); const groupes = c === 'tous' ? cats.filter((x) => vus.some((v) => v.data.categorie === x)) : [c]; const ecartes = vus.filter((v) => v.data.statut === 'ecarte');
   const ligne = (v: V) => { const p = photoDe(e, v); return <li key={v.id} className={cx('ligne prestataire', ici === v.id && 'ici', v.data.statut === 'ecarte' && 'faible')}><div className="marge">{choix ? <button type="button" className="coche" role="checkbox" aria-checked={choix.includes(v.id)} aria-label={`Comparer ${v.data.nom}`} disabled={!choix.includes(v.id) && choix.length >= 4} onClick={() => comparer(choix.includes(v.id) ? choix.filter((x) => x !== v.id) : [...choix, v.id])} /> : p ? <Photo id={p} className="mini" alt="" /> : <SigneChoix sujet={v.id} taille={18} />}</div><a className="ligne-corps" href={`#/prestataires/${v.id}`}><span className="ligne-titre">{v.data.nom}</span><span className="ligne-detail">{[STATUTS[v.data.statut ?? 'piste'], v.data.ville, v.data.disponibilite === 'indisponible' ? 'indisponible' : null].filter(Boolean).join(' · ')}</span></a><div className="ligne-droite"><b className="montant">{prixAffiche(e, v)}</b></div></li>; };
@@ -39,13 +39,26 @@ function ListePrestataires({ ici, cat }: { ici?: string; cat: string | null }) {
       {!l.length ? <Vide titre="Par qui commencer ?" action={<><Bouton genre="plein" icone={<Search />} onClick={() => aller('#/rechercher')}>Chercher un lieu</Bouton><Bouton icone={<Plus />} onClick={() => ajouter(true)}>Noter une piste</Bouton></>}>Le lieu d’abord : il fixe la date, le nombre d’invités et souvent le traiteur.</Vide> : <>
         <div className="corps defile espace"><Choisir libelle="Catégorie" options={[['tous', 'Tous'], ...cats.map((x) => [x, x] as const)]} valeur={c} onChange={(x) => { choisir(x); comparer(null); }} /></div>
         <div className="corps recherche"><Search aria-hidden /><input type="search" aria-label="Chercher dans nos prestataires" placeholder="Nom, ville" value={q} onChange={(x) => chercher(x.target.value)} />{l.length > 1 && <Bouton petit genre="texte" icone={<Scale />} onClick={() => comparer(choix ? null : [])}>{choix ? 'Annuler' : 'Comparer'}</Bouton>}</div>
-        {groupes.map((g) => { const x = vus.filter((v) => v.data.categorie === g && v.data.statut !== 'ecarte').sort((a, b) => RANG.indexOf(a.data.statut ?? 'piste') - RANG.indexOf(b.data.statut ?? 'piste') || a.data.nom.localeCompare(b.data.nom, 'fr')); return x.length > 0 && <Section key={g} titre={c === 'tous' ? g : undefined}><ul className="liste">{x.map(ligne)}</ul></Section>; })}
+        {ensemble ? <TableauPrestataires groupes={groupes.map((g) => [g, trier(vus.filter((v) => v.data.categorie === g && v.data.statut !== 'ecarte'))] as const)} choix={choix} comparer={comparer} /> : groupes.map((g) => { const x = trier(vus.filter((v) => v.data.categorie === g && v.data.statut !== 'ecarte')); return x.length > 0 && <Section key={g} titre={c === 'tous' ? g : undefined}><ul className="liste">{x.map(ligne)}</ul></Section>; })}
         {ecartes.length > 0 && <div className="corps espace"><Depliant titre={`Écartés (${ecartes.length})`}><div className="hors-marge"><ul className="liste">{ecartes.map(ligne)}</ul></div></Depliant></div>}{!vus.length && <p className="corps discret espace">Aucun résultat dans vos fiches. <a href={`#/rechercher${c !== 'tous' ? `?cat=${encodeURIComponent(c)}` : ''}`}>Chercher sur le web</a></p>}
         {choix && <BarreLot><span>{choix.length ? `${choix.length} sur 4` : 'De deux à quatre offres'}</span><Bouton petit genre="plein" disabled={choix.length < 2} onClick={() => aller(`#/comparer?ids=${choix.join(',')}`)}>Comparer</Bouton></BarreLot>}
       </>}
       {ajout && <Ajouter type="prestataire" depart={c !== 'tous' ? { categorie: c } : undefined} onFermer={() => ajouter(false)} />}
     </Page>
   );
+}
+const trier = (l: V[]) => l.sort((a, b) => RANG.indexOf(a.data.statut ?? 'piste') - RANG.indexOf(b.data.statut ?? 'piste') || a.data.nom.localeCompare(b.data.nom, 'fr'));
+/** Ce qui vient ensuite avec eux : l'option qui expire, la visite, la relance. */
+const suiteDe = (v: V): [string, string | null] | null => { const d = v.data; const j = aujourdhui(); return d.statut === 'option' && d.option_expire_le ? ['Option jusqu’au', d.option_expire_le] : d.visite_le && d.visite_le >= j ? ['Visite', d.visite_le] : d.relance_le && d.statut !== 'retenu' ? ['À relancer', d.relance_le] : null; };
+/** À l'ordinateur : où en est chacun, combien, ce que vous en pensez tous les deux, et la suite. */
+function TableauPrestataires({ groupes, choix, comparer }: { groupes: (readonly [string, V[]])[]; choix: string[] | null; comparer: (l: string[] | null) => void }) {
+  const e = useEtat(); const j = aujourdhui(); const avis = (v: V, p: string) => { const a = etatChoix(e, v.id).avis.find((x) => x.profil === p); const t = a?.accord && !a.perime.length ? 'D’accord' : a?.cache ? 'En secret' : a?.avis?.valeur ? LIBELLE_AVIS[a.avis.valeur as ValeurAvis] : null; return <td className={cx('avis-cellule', !t && 'manque')} style={{ color: encreDe(e, p) }} title={a?.avis?.commentaire ?? undefined}>{t ?? <span role="img" aria-label="Pas encore d’avis" />}</td>; };
+  const choisir = <K extends 'statut' | 'disponibilite'>(v: V, k: K, defaut: string) => { const l = TYPES.prestataire.champs[k].valeurs as Record<string, string>; const x = (v.data[k] as string | undefined) ?? defaut; return <label className="cellule"><span>{l[x]}</span><select aria-label={`${TYPES.prestataire.champs[k].l} de ${v.data.nom}`} value={x} onChange={(y) => agir([modifier(v, { [k]: y.target.value })])}>{Object.entries(l).map(([a, b]) => <option key={a} value={a}>{b}</option>)}</select></label>; };
+  return <div className="defile-large"><table className="tableau tableau-prestataires"><thead><tr><td /><th scope="col">Nom</th><th scope="col">Où en est-on ?</th><th scope="col">Disponibilité</th><th scope="col" className="droite-col">Offre</th><th scope="col">Rebecca</th><th scope="col">Laurent</th><th scope="col">La suite</th></tr></thead>
+    {groupes.filter(([, l]) => l.length).map(([g, l]) => <tbody key={g}><tr className="rang-foyer"><td /><th colSpan={7} scope="rowgroup"><div><span>{g}</span>{l.length > 1 && <Bouton petit genre="texte" icone={<Scale />} onClick={() => aller(`#/comparer?ids=${l.slice(0, 4).map((v) => v.id).join(',')}`)}>Comparer {l.length > 4 ? 'les quatre premiers' : `les ${l.length}`}</Bouton>}</div></th></tr>
+      {l.map((v) => { const s = suiteDe(v); const o = offreCourante(e, v.id); const p = photoDe(e, v); return <tr key={v.id}><td>{choix ? <button type="button" className="coche" role="checkbox" aria-checked={choix.includes(v.id)} aria-label={`Comparer ${v.data.nom}`} disabled={!choix.includes(v.id) && choix.length >= 4} onClick={() => comparer(choix.includes(v.id) ? choix.filter((x) => x !== v.id) : [...choix, v.id])} /> : p ? <Photo id={p} className="mini" alt="" /> : <SigneChoix sujet={v.id} taille={18} />}</td>
+        <th scope="row"><a href={`#/prestataires/${v.id}`}>{v.data.nom}</a>{v.data.ville && <small>{v.data.ville}</small>}</th><td>{choisir(v, 'statut', 'piste')}</td><td>{choisir(v, 'disponibilite', 'a_verifier')}</td><td className="droite-col"><b className="montant">{prixAffiche(e, v)}</b>{o?.data.libelle && <small>{o.data.libelle}</small>}</td>{avis(v, 'Rebecca')}{avis(v, 'Laurent')}<td>{s && <span className={cx(s[1] && s[1] < j && 'retard')}>{s[0]}<small>{s[0].startsWith('Option') ? dateCourte(s[1]!) : dateRelative(s[1]!)}</small></span>}</td></tr>; })}</tbody>)}
+  </table></div>;
 }
 const LIEU = ['capacite_assise', 'capacite_debout', 'heure_fin', 'couchages'] as const; const OUI_NON = ['exclusivite', 'plan_pluie', 'accessibilite', 'stationnement', 'traiteur_libre', 'hebergement'] as const;
 function FichePrestataire({ v, courrielOuvert }: { v: V; courrielOuvert: boolean }) {

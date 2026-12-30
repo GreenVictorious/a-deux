@@ -1,6 +1,6 @@
 # État du projet
 
-Mis à jour le 29 décembre 2026.
+Mis à jour le 30 décembre 2026.
 
 **En une phrase** : l’application est développée et vérifiée sur une vraie base locale, dans un navigateur. Elle n’est pas encore en ligne : cela demande vos comptes.
 
@@ -11,6 +11,7 @@ Mis à jour le 29 décembre 2026.
 | Parcours essentiel | Deux accès, première ouverture, Aujourd’hui, ajout en un geste, prestataires, invités, budget, synchronisation, travail sans réseau, serveur pour assistants |
 | Quotidien à deux | Avis et accords, conflits expliqués, tâches et rappels, devis, échéances, documents, rendez-vous de la semaine, historique annulable |
 | Choix | Recherche, comparaison à périmètre égal, scénarios, planches de style et vote secret, menus, plan de table, jour J |
+| Ordinateur | Deux connexions sur le même écran et avis côte à côte, vues d’ensemble des invités, prestataires et tâches, séance « À décider », recherche au clavier, glisser-déposer, fichiers déposés ou collés |
 | Mise en service | Import, exports PDF et CSV, sauvegarde et restauration, publication automatisée, guides |
 
 ## Vérifié pour de vrai, dans l’environnement de développement
@@ -20,17 +21,19 @@ Base PostgreSQL, comptes, fichiers, temps réel et OAuth de Supabase en local ; 
 | Suite | Résultat | Ce qu’elle prouve |
 | --- | --- | --- |
 | Types et compilation | sans erreur | |
-| Unitaires | 49 sur 49 | calculs du budget, invités par moment, accords, conflits, les neuf situations du cahier, sauvegarde à l’identique, stockage du téléphone plein |
+| Unitaires | 55 sur 55 | calculs du budget, invités par moment, accords, conflits, les neuf situations du cahier, sauvegarde à l’identique, stockage du téléphone plein, chaque avis envoyé par le bon compte, recherche dans le carnet |
 | Intégration | 36 sur 36 | droits, tiers refusé, écritures simultanées, annulation, vote secret, assistants par OAuth et MCP, accès coupé, recherche, plafond gratuit de fichiers |
-| Deux téléphones côte à côte | 11 sur 11 | invitation, temps réel, hors réseau, conflit, visite avec trois photos, devis jusqu’à la signature, menu et table sur le même invité, révélation, import sans doublon, assistant relié puis coupé |
+| Deux téléphones côte à côte | 11 sur 11 | invitation, temps réel, hors réseau même avec une connexion périmée, conflit, visite avec trois photos, devis jusqu’à la signature, menu et table sur le même invité, révélation, import sans doublon, assistant relié puis coupé |
+| À deux sur le même ordinateur | 10 sur 10 | deux vrais comptes, auteur de chaque avis relu dans la base, passage du clavier, vote secret, hors réseau, départ de l’un puis des deux, accès créé sur place, grille des invités, tâches glissées, devis déposé |
 | Fichiers | 4 sur 4 | version des témoins sans budget ni notes privées, planche, traiteur, placement, archive et restauration |
-| 23 écrans, en 360, 390 et 412 px et sur ordinateur | 8 sur 8 | aucun débordement, boutons nommés et assez grands, aucune erreur |
+| 23 écrans, en 360, 390 et 412 px, puis 1280, 1440 et 1920 px | 12 sur 12 | aucun débordement, boutons nommés et assez grands, aucune erreur |
 
 Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHub Pages, installation proposée par le navigateur, ouverture sans réseau, site servi dans un sous-dossier comme sur GitHub Pages, page d’autorisation des assistants.
 
 ## Seulement simulé
 
 - **Android et iPhone** : tailles d’écran et toucher simulés par Chromium. Aucun essai sur un vrai téléphone, ni dans Safari.
+- **Ordinateur** : Chromium, en trois tailles d’écran. Aucun essai dans Safari, Firefox ou Edge.
 - **Assistant** : un client de test suit le même protocole que Claude. Ni Claude ni ChatGPT n’ont été reliés.
 - **Recherche web** : fournisseur simulé, sans clé.
 - **Publication** : fichiers GitHub contrôlés, étapes affichées sans envoi, Cloudflare et contrôle de la formule gratuite simulés. Aucune mise en ligne réelle.
