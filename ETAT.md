@@ -42,7 +42,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 - Le site s’ouvre sans erreur dans Chromium, en taille ordinateur et téléphone, jusqu’à l’écran du premier accès.
 - Les deux accès ont été créés, d’après Laurent.
 - **ChatGPT relié pour de vrai** par Laurent, sur ordinateur (« Plugins », « Add custom MCP server ») : une tâche demandée en conversation est arrivée dans le carnet.
-- **Claude relié pour de vrai** par Laurent : la vue d’ensemble et la recherche répondent depuis une conversation Claude. Premier ajout par Claude : pas encore essayé.
+- **Claude relié pour de vrai** par Laurent : la vue d’ensemble et la recherche répondent depuis une conversation Claude. Une tâche ajoutée à la demande de Laurent a été enregistrée, puis relue dans le carnet.
 - **Synchronisation entre les deux comptes** : la tâche ajoutée par ChatGPT est arrivée chez Laurent puis chez Rebecca, d’après Laurent.
 - **Pinterest répond au serveur en ligne**, vérifié à chaque publication.
 - **Correctif du 30 décembre** : la base refusait toute fiche portant un lien (site d’un prestataire, source, démarche officielle). Trouvé en ajoutant les épingles, corrigé et mis en ligne le jour même. Un essai envoie désormais chaque champ de chaque fiche, et toutes les étapes proposées, à une vraie base.
