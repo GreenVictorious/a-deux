@@ -30,9 +30,9 @@ Chacun relie son propre compte : les ajouts sont signés du bon prénom. Les éc
 
 ## ChatGPT
 
-L’accès à un serveur personnel dépend de l’abonnement et du [mode développeur](https://developers.openai.com/api/docs/guides/developer-mode). Dans cet ordre :
+L’accès à un serveur personnel dépend de l’abonnement. [OpenAI](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) annonce l’accès complet pour Business et Enterprise/Edu. Pour les comptes personnels, seul l’essai le dira. Ne changez pas d’abonnement pour cela. Dans cet ordre :
 
-1. **Connecteur** : même adresse que pour Claude, si votre compte propose de créer une application ou un connecteur.
+1. **Plugin**, sur ordinateur : [chatgpt.com](https://chatgpt.com), « Plugins », « + », « Add custom MCP server ». Nom : `À deux`. « Server URL » : la même adresse que pour Claude. Authentification : OAuth. Acceptez l’avertissement, « Create as a plugin », installez-le, puis autorisez l’accès dans le carnet. Dans une nouvelle conversation, tapez `@` et choisissez « À deux ».
 2. **ChatGPT Sites** : Plus, Assistants, « Relier », copiez le « Texte de raccordement ».
 3. **Copier et coller**, qui marche toujours : « Demander » prépare un message sans donnée sensible ; « Importer » lit la réponse au format `mariage.v1`, montre un aperçu et n’applique rien avant votre accord. Réimporter le même texte ne crée pas de doublon.
 
