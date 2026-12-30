@@ -37,11 +37,11 @@ if (!essai) {
   else arreter(formule ? `Ce projet est dans une organisation Supabase « ${formule} », qui peut être facturée. Créez-le dans une organisation Free. Rien n’a été envoyé.` : 'Impossible de vérifier que l’organisation Supabase est gratuite. Rien n’a été envoyé. Le plus souvent, le jeton est limité au projet : créez-en un avec « Resource access : Organization » et « Permissions : Full access ». Sinon, contrôlez la formule dans Supabase, Organization, Billing, puis ajoutez la variable FORMULE_PAYANTE_ACCEPTEE=oui.');
 }
 sb('Relier le projet', ['link', '--project-ref', ref, '--yes']);
-sb('Mettre la base à jour', ['db', 'push', '--yes']);
+sb('Mettre la base à jour', ['db', 'push', '--remote', '--yes']);
 sb('Régler la connexion et l’accès des assistants', ['config', 'push', '--yes']);
 const secrets = 'supabase/functions/.env.en-ligne';
 if (!essai) writeFileSync(secrets, Object.entries({ URL_APP: e.URL_APP, CODE_INSTALLATION: e.CODE_INSTALLATION, TAVILY_API_KEY: e.TAVILY_API_KEY, RECHERCHES_PAR_MOIS: e.RECHERCHES_PAR_MOIS }).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join('\n'), { mode: 0o600 });
-try { sb('Déposer les secrets des fonctions', ['secrets', 'set', '--env-file', secrets], true); } finally { rmSync(secrets, { force: true }); }
+try { sb('Déposer les secrets des fonctions', ['secrets', 'set', '--env-file', secrets, '--yes'], true); } finally { rmSync(secrets, { force: true }); }
 sb('Mettre les fonctions en ligne', ['functions', 'deploy', '--use-api', '--yes']);
 const cles = sb('Lire la clé publique', ['projects', 'api-keys', '--output', 'json'], true);
 if (essai) { console.log('\n→ Vérifier : santé de l’API, base fermée sans connexion, découverte OAuth, MCP fermé sans jeton'); process.exit(0); }
