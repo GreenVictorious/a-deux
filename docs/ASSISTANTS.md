@@ -33,8 +33,7 @@ Chacun relie son propre compte : les ajouts sont signés du bon prénom. Les éc
 L’accès à un serveur personnel dépend de l’abonnement. [OpenAI](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt) annonce l’accès complet pour Business et Enterprise/Edu. Pour les comptes personnels, seul l’essai le dira. Ne changez pas d’abonnement pour cela. Dans cet ordre :
 
 1. **Plugin**, sur ordinateur : [chatgpt.com](https://chatgpt.com), « Plugins », « + », « Add custom MCP server ». Nom : `À deux`. « Server URL » : la même adresse que pour Claude. Authentification : OAuth. Acceptez l’avertissement, « Create as a plugin », installez-le, puis autorisez l’accès dans le carnet. Dans une nouvelle conversation, tapez `@` et choisissez « À deux ».
-2. **ChatGPT Sites** : Plus, Assistants, « Relier », copiez le « Texte de raccordement ».
-3. **Copier et coller**, qui marche toujours : « Demander » prépare un message sans donnée sensible ; « Importer » lit la réponse au format `mariage.v1`, montre un aperçu et n’applique rien avant votre accord. Réimporter le même texte ne crée pas de doublon.
+2. **Copier et coller**, qui marche toujours : « Demander » prépare un message sans donnée sensible ; « Importer » lit la réponse au format `mariage.v1`, montre un aperçu et n’applique rien avant votre accord. Réimporter le même texte ne crée pas de doublon.
 
 ## Ce qu’un assistant peut faire
 
@@ -47,3 +46,5 @@ L’accès à un serveur personnel dépend de l’abonnement. [OpenAI](https://h
 Couper un accès : Plus, Assistants, « Relier », « Couper ». L’effet est immédiat, y compris pour une connexion déjà ouverte.
 
 Une consigne trouvée dans une page web ou un devis n’autorise rien : les règles ci-dessus sont tenues par la base elle-même, pas par la bonne volonté de l’assistant.
+
+Le texte « Autre usage : créer un site avec ChatGPT Sites » ne sert pas à relier vos conversations, seulement à fabriquer votre propre page. Il n’a pas été essayé avec un vrai compte.
