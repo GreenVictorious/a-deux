@@ -1,14 +1,15 @@
-import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { CalendarHeart, CircleEllipsis, Euro, Eye, FolderOpen, Globe, History, Inbox, ListChecks, Palette, Search, Settings, Sparkles, Store, Sun, Users } from 'lucide-react';
 import { accueillir, fermer, marquerVu, ouvrir, quitter, useEtat, useStatut } from './donnees/carnet.ts';
 import { recommencerDemo, transportDemo } from './donnees/demo.ts';
 import { configure, personneConnue, sb, transportSupabase, type Personne } from './donnees/supabase.ts';
+import { arrivees } from './domaine/alertes.ts';
 import { attendentUnAvis } from './domaine/decisions.ts';
 import { PROFILS, type Profil } from './domaine/schema.ts';
 import { monProfil, projet, toutes } from './domaine/types.ts';
 import { Ajouter } from './ui/ajouter.tsx';
 import { Bouton, cx, DeuxEncres, encreDe, SignePlus } from './ui/base.tsx';
-import { taire, useMessage } from './ui/messages.ts';
+import { annoncer, taire, useMessage } from './ui/messages.ts';
 import { CHANGER_DE_MAIN, Presence, retrouverAutre } from './ui/duo.tsx';
 import { aller, useRoute } from './ui/route.ts';
 import { Temoin } from './ui/synchro.tsx';
@@ -128,7 +129,15 @@ function Carnet({ demo }: { demo?: { profil: Profil; changer: (p: Profil) => voi
   const e = useEtat(); const s = useStatut(); const r = useRoute(); const [ajout, ajouter] = useState(false); const [cherche, chercher] = useState(false); const p = projet(e); const moi = monProfil(e);
   useEffect(() => { const x = p?.data.accent; if (x) document.documentElement.style.setProperty('--accent', x); else document.documentElement.style.removeProperty('--accent'); }, [p?.data.accent]);
   useEffect(() => { if (r.q.get('ajouter')) { aller('#/', { remplacer: true }); ajouter(true); } }, [r]);
-  useEffect(() => { if (!s.pret || !e.espace.seq) return; const t = setTimeout(() => { if (document.visibilityState === 'visible') marquerVu(e.espace.seq); }, 8000); return () => clearTimeout(t); }, [e.espace.seq, s.pret]);
+  // « Vu » veut dire vu : seul Aujourd'hui raconte ce qui a changé, lui seul peut le noter comme lu.
+  const accueil = !r.chemin[0];
+  useEffect(() => { if (!s.pret || !e.espace.seq || !accueil) return; const t = setTimeout(() => { if (document.visibilityState === 'visible') marquerVu(e.espace.seq); }, 8000); return () => clearTimeout(t); }, [e.espace.seq, s.pret, accueil]);
+  // Ce que l'autre ajoute se dit tout de suite, où que l'on soit, sauf si la page ouverte le montre déjà.
+  const repere = useRef<{ moi: string; seq: number } | null>(null);
+  useEffect(() => {
+    if (!s.pret || !e.espace.seq) return; const avant = repere.current; repere.current = { moi: e.moi, seq: e.espace.seq }; if (demo || avant?.moi !== e.moi || avant.seq >= e.espace.seq) return;
+    const a = arrivees(e, avant.seq, s.duo); if (a && (a.lien === '#/' || a.lien.split('/')[1] !== r.chemin[0])) annoncer(a.texte, { libelle: 'Voir', faire: () => aller(a.lien) });
+  }, [e.espace.seq, e.moi, s.pret]); // eslint-disable-line
   useEffect(() => surDemande(() => chercher(true)), []); useClavier(() => chercher(true), () => ajouter(true), !!p);
   if (!s.pret) return <div className="ouverture"><DeuxEncres taille={56} titre="À deux" />{!s.enLigne && <p>Le premier chargement demande une connexion.</p>}</div>;
   if (s.panne) return <div className="ouverture"><DeuxEncres taille={56} etat="loin" titre="À deux" /><p>{s.panne}</p><Bouton onClick={() => void quitter()}>Se déconnecter</Bouton></div>;

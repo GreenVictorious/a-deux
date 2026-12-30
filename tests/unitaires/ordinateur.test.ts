@@ -1,9 +1,10 @@
 /** À deux devant le même écran : chacun répond avec son propre compte, et l'on retrouve tout en quelques lettres. */
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { arrivees } from '../../src/domaine/alertes.ts';
 import { attendentMonAvis, attendentUnAvis } from '../../src/domaine/decisions.ts';
 import { trouver } from '../../src/domaine/trouver.ts';
-import type { Avis } from '../../src/domaine/types.ts';
+import type { Avis, EntreeJournal } from '../../src/domaine/types.ts';
 import { accueillir, agir, donnerAccord, donnerAvis, etatCourant, fermer, laisser, ouvrir, synchroniser, toutEstParti } from '../../src/donnees/carnet.ts';
 import { ErreurServeur, type Transport } from '../../src/donnees/transport.ts';
 import { creer } from '../../src/domaine/metier.ts';
@@ -58,4 +59,20 @@ describe('Trouver', () => {
   });
   it('tous les mots doivent y être, et rien ne sort tant qu’on n’a rien tapé', () => { expect(noms('helene breval')).toEqual([]); expect(noms('  ')).toEqual([]); expect(noms('orangerie').length).toBe(2); });
   it('une fiche supprimée ne se retrouve plus', () => { const x = new Carnet(); const t = x.ajoute('tache', { titre: 'Provisoire' }); x.lot([{ action: 'supprimer', id: t.id } as never]); expect(trouver(x.e, 'provisoire')).toEqual([]); });
+});
+
+describe('Ce que l’autre vient de faire', () => {
+  const c = new Carnet(); const t = c.ajoute('tache', { titre: 'Appeler le traiteur' }); const v = c.ajoute('prestataire', { nom: 'Le Moulin', categorie: 'Lieu' });
+  const j = (seq: number, auteur: string, f: { id: string; type: string }, o: Partial<EntreeJournal> = {}) => ({ id: seq, seq, lot: `l${seq}`, fiche_id: f.id, type: f.type, action: 'creer', changements: {}, auteur, canal: 'app', le: '2027-01-10T10:00:00Z', ...o }) as EntreeJournal;
+  it('se dit en une phrase, avec le bon lien, et jamais pour ses propres gestes', () => {
+    const e = { ...c.e, journal: [j(5, LAURENT, t), j(6, REBECCA, v)] };
+    expect(arrivees(e, 4)).toEqual({ texte: 'Laurent a ajouté « Appeler le traiteur »', lien: `#/taches/${t.id}` }); expect(arrivees(e, 5)).toBeNull();
+  });
+  it('plusieurs gestes tiennent en un seul mot, qui mène à Aujourd’hui', () => {
+    expect(arrivees({ ...c.e, journal: [j(5, LAURENT, t), j(6, LAURENT, v)] }, 4)).toEqual({ texte: 'Laurent a ajouté « Le Moulin », et 1 autre changement', lien: '#/' });
+  });
+  it('rien si l’autre est assis ici, sauf ce que fait un assistant', () => {
+    const e = { ...c.e, journal: [j(5, LAURENT, t)] }; expect(arrivees(e, 4, LAURENT)).toBeNull();
+    expect(arrivees({ ...e, journal: [j(5, REBECCA, t, { canal: 'assistant', client: 'Claude' } as never)] }, 4)?.texte).toBe('Claude, pour Rebecca, a ajouté « Appeler le traiteur »');
+  });
 });

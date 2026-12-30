@@ -47,7 +47,7 @@ Tout le monde peut ouvrir l’adresse et voir l’écran de connexion ou la dém
 3. Plus, Réglages, **Inviter Rebecca**, « Envoyer ». Le lien vaut sept jours et une seule utilisation.
 4. Rebecca l’ouvre, choisit son adresse et son mot de passe : elle arrive sur le même carnet.
    Si vous êtes ensemble devant l’ordinateur, pas besoin de lien : en bas à gauche, « Rebecca est là ? », et elle crée son accès sur place.
-5. Pour vérifier : que l’un ajoute une idée avec le bouton rond. Elle apparaît chez l’autre sans recharger.
+5. Pour vérifier : que l’un ajoute une tâche avec le bouton rond. Chez l’autre, un mot l’annonce en bas de l’écran, sans recharger ; elle est dans Aujourd’hui et dans Tâches. Une note rapide, elle, arrive dans « À classer ».
 
 ## 6. L’icône sur chaque appareil
 

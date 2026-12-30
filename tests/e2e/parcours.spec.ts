@@ -31,8 +31,14 @@ test('Laurent ouvre le carnet et invite Rebecca, qui arrive sur le même', async
 });
 
 test('ce que l’un ajoute apparaît chez l’autre sans recharger', async () => {
+  test.setTimeout(45_000);
   await va(R, '#/taches'); await va(L, '#/'); await ajouter(L, 'Tâche'); await L.getByLabel(/^Titre/).fill('Visiter la grange'); await L.getByRole('dialog').getByRole('button', { name: 'Ajouter' }).click();
   await expect(R.getByText('Visiter la grange')).toBeVisible();
+  // Rebecca est ailleurs dans le carnet : un mot l'annonce, et la nouvelle n'est « vue » qu'une fois Aujourd'hui ouvert.
+  await va(R, '#/a-classer'); await va(L, '#/'); await ajouter(L, 'Tâche'); await L.getByLabel(/^Titre/).fill('Goûter les vins'); await L.getByRole('dialog').getByRole('button', { name: 'Ajouter' }).click();
+  const mot = R.locator('.mot'); await expect(mot).toContainText('Laurent a ajouté « Goûter les vins »'); await image(R, 'annonce'); await R.waitForTimeout(8500); await R.reload(); await va(R, '#/'); await expect(R.getByText('Laurent a ajouté « Goûter les vins »')).toBeVisible();
+  await va(R, '#/a-classer'); await va(L, `#/taches/${sql("select id from fiches where data->>'titre'='Goûter les vins'")}`); await L.getByLabel('Notes').fill('Samedi'); await L.getByLabel('Notes').blur(); await expect(mot).toContainText('Laurent a modifié « Goûter les vins »'); await mot.getByRole('button', { name: 'Voir' }).click(); await expect(R.getByLabel('Notes')).toHaveValue('Samedi');
+  await L.getByRole('button', { name: 'Supprimer la tâche' }).click(); await expect(R.getByText('Goûter les vins')).toHaveCount(0);
   await va(R, '#/invites'); await ajouter(R, 'Invités'); await R.getByLabel(/^Prénoms/).fill('Hélène, Marc, Lou (enfant)'); await R.getByLabel('Nom de famille').fill('Bellanger'); await R.getByRole('dialog').getByRole('button', { name: 'Ajouter' }).click();
   await va(L, '#/invites'); await expect(L.getByRole('heading', { name: 'Hélène, Marc et Lou Bellanger' })).toBeVisible(); await expect(L.getByRole('link', { name: 'Lou Bellanger' })).toBeVisible();
 });
@@ -49,7 +55,7 @@ test('hors réseau : tout reste lisible, la saisie attend, puis part', async () 
 });
 
 test('même champ modifié des deux côtés : personne n’est écrasé en silence', async () => {
-  const id = sql("select id from fiches where type='tache'"); await va(L, `#/taches/${id}`); await va(R, `#/taches/${id}`); const notes = (p: Page) => p.getByLabel('Notes');
+  const id = sql("select id from fiches where type='tache' and supprime_le is null"); await va(L, `#/taches/${id}`); await va(R, `#/taches/${id}`); const notes = (p: Page) => p.getByLabel('Notes');
   await expect(notes(L)).toBeVisible(); await expect(notes(R)).toBeVisible(); await cl.setOffline(true);
   await notes(L).fill('Samedi matin'); await notes(L).blur(); await notes(R).fill('Dimanche après-midi'); await notes(R).blur(); await expect.poll(() => sql(`select data->>'notes' from fiches where id='${id}'`)).toBe('Dimanche après-midi');
   await cl.setOffline(false); await va(L, '#/'); await expect(temoin(L, '1 à régler')).toBeVisible({ timeout: 20_000 }); await temoin(L, '1 à régler').click();

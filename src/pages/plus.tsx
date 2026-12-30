@@ -32,7 +32,7 @@ export function AClasser() {
   return (
     <Page titre="À classer" retour="#/plus">
       {props.length > 0 && <Section titre="Proposé par un assistant" note="Rien n’est appliqué tant que vous n’avez pas dit oui."><AValider /></Section>}
-      {l.length > 0 ? <Section titre={props.length ? 'Notes au vol' : undefined}><Liste>{l.map(ligne)}</Liste></Section> : !props.length && <Vide titre="Tout est rangé">Le bouton rond, en bas, note une idée, un lien ou une photo en quelques secondes. Vous les retrouverez ici pour décider quoi en faire.</Vide>}
+      {l.length > 0 ? <Section titre={props.length ? 'Notes au vol' : undefined}><Liste>{l.map(ligne)}</Liste></Section> : !props.length && <Vide titre="Tout est rangé">Le bouton rond, en bas, note une idée, un lien ou une photo en quelques secondes. Vous les retrouverez ici pour décider quoi en faire. Une tâche, un invité ou un devis va directement à sa place : <a href="#/taches">voir les tâches</a>.</Vide>}
       {gardees.length > 0 && <Section titre="Gardées pour plus tard"><Liste>{gardees.map(ligne)}</Liste></Section>}
       {i && <Ranger key={i.id} i={i} onFermer={() => ouvrir(null)} />}
     </Page>

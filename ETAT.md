@@ -2,7 +2,7 @@
 
 Mis à jour le 30 décembre 2026.
 
-**En une phrase** : l’application est développée et vérifiée sur une vraie base locale, dans un navigateur. Elle est en ligne depuis le 30 décembre 2026 : https://greenvictorious.github.io/a-deux/. Il reste à ouvrir vos deux accès.
+**En une phrase** : l’application est développée et vérifiée sur une vraie base locale, dans un navigateur. Elle est en ligne depuis le 30 décembre 2026 : https://greenvictorious.github.io/a-deux/. Vos deux accès sont ouverts.
 
 ## Livré
 
@@ -21,7 +21,7 @@ Base PostgreSQL, comptes, fichiers, temps réel et OAuth de Supabase en local ; 
 | Suite | Résultat | Ce qu’elle prouve |
 | --- | --- | --- |
 | Types et compilation | sans erreur | |
-| Unitaires | 55 sur 55 | calculs du budget, invités par moment, accords, conflits, les neuf situations du cahier, sauvegarde à l’identique, stockage du téléphone plein, chaque avis envoyé par le bon compte, recherche dans le carnet |
+| Unitaires | 58 sur 58 | calculs du budget, invités par moment, accords, conflits, les neuf situations du cahier, sauvegarde à l’identique, stockage du téléphone plein, chaque avis envoyé par le bon compte, recherche dans le carnet |
 | Intégration | 36 sur 36 | droits, tiers refusé, écritures simultanées, annulation, vote secret, assistants par OAuth et MCP, accès coupé, recherche, plafond gratuit de fichiers |
 | Deux téléphones côte à côte | 11 sur 11 | invitation, temps réel, hors réseau même avec une connexion périmée, conflit, visite avec trois photos, devis jusqu’à la signature, menu et table sur le même invité, révélation, import sans doublon, assistant relié puis coupé |
 | À deux sur le même ordinateur | 10 sur 10 | deux vrais comptes, auteur de chaque avis relu dans la base, passage du clavier, vote secret, hors réseau, départ de l’un puis des deux, accès créé sur place, grille des invités, tâches glissées, devis déposé |
@@ -35,7 +35,8 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 - Formule Supabase Free contrôlée avant tout envoi ; base, réglages et fonctions installés sur le vrai projet.
 - L’API répond, la base ne montre rien sans connexion, l’inscription publique est fermée, les assistants trouvent où se connecter, le serveur MCP refuse qui n’a pas de jeton.
 - Le site s’ouvre sans erreur dans Chromium, en taille ordinateur et téléphone, jusqu’à l’écran du premier accès.
-- Pas encore vérifiés en ligne : la création des deux accès, la synchronisation entre deux appareils, les fichiers.
+- Les deux accès ont été créés, d’après Laurent.
+- Pas encore confirmés en ligne : la synchronisation entre deux appareils, les fichiers. Premier retour : une tâche cherchée dans « À classer » n’y était pas, car elle va dans Tâches. Le carnet annonce maintenant ce que l’autre ajoute, où que l’on soit.
 
 ## Seulement simulé
 
@@ -48,7 +49,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 ## À connecter, avec vos comptes
 
 1. ~~GitHub Pages, projet Supabase gratuit, quatre secrets~~ : fait.
-2. Votre accès, avec le code d’ouverture, puis celui de Rebecca.
+2. Confirmer la synchronisation entre vos deux téléphones, puis installer l’icône.
 3. Claude ou ChatGPT.
 
 **Règle du projet : 0 €.** Aucune carte bancaire, aucune formule payante. L’app refuse les fichiers au-delà de 900 Mo et la mise en ligne s’arrête si Supabase n’est pas gratuit. Détail dans [docs/GUIDE.md](docs/GUIDE.md).
@@ -62,7 +63,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 
 ## Prochaine action
 
-Suivre [docs/GUIDE.md](docs/GUIDE.md), à partir de l’étape 5.
+Suivre [docs/GUIDE.md](docs/GUIDE.md), à partir de la vérification de l’étape 5.
 
 Pour reprendre dans Claude Code, avec le dépôt ouvert :
 

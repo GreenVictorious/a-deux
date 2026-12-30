@@ -91,6 +91,11 @@ export const nouveautes = (e: Etat): EntreeJournal[] => {
   const vu = e.membres.find((m) => m.user_id === e.moi)?.vu_seq ?? 0;
   return e.journal.filter((j) => j.seq > vu && (j.auteur !== e.moi || j.canal === 'assistant'));
 };
+/** Ce que l'autre, ou un assistant, vient de faire depuis ce repère, dit en une phrase. Rien si la personne est assise ici : elle l'a vu se faire. */
+export function arrivees(e: Etat, depuis: number, duo?: string | null): { texte: string; lien: string } | null {
+  const l = raconter(e, e.journal.filter((j) => j.seq > depuis && (j.canal === 'assistant' || (j.auteur !== e.moi && j.auteur !== duo)))).filter((c) => !c.annule); if (!l.length) return null;
+  return l.length === 1 ? { texte: `${l[0].qui} ${l[0].phrase}`, lien: l[0].lien } : { texte: `${l[0].qui} ${l[0].phrase}, et ${pluriel(l.length - 1, 'autre changement', 'autres changements')}`, lien: '#/' };
+}
 
 // ───────────── Point de la semaine ─────────────
 
