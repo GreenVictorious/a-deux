@@ -81,6 +81,14 @@ Suivez [ASSISTANTS.md](ASSISTANTS.md).
 - **Téléphone perdu** : créez un « Lien de secours » depuis l’autre téléphone et choisissez un nouveau mot de passe. Le téléphone perdu est déconnecté en une heure au plus. Ce qu’il avait déjà gardé pour marcher sans réseau y reste, derrière son écran verrouillé : effacez-le aussi à distance avec Google ou Apple.
 - **Mettre à jour** : chaque envoi sur `main` vérifie, met la base à niveau et publie. L’app propose alors la nouvelle version.
 
+### Vos épingles Pinterest
+
+- **Au téléphone** : dans Pinterest, « Partager », « Copier le lien », puis « + » dans le carnet et collez. Sur Android, une fois l’icône installée, « À deux » apparaît aussi dans la liste de partage.
+- **À l’ordinateur** : ouvrez une planche (Notre style), puis « Pinterest ». Plusieurs liens à la fois si vous voulez. Ou glissez une épingle depuis un autre onglet.
+- **Par un assistant** : « Ajoute cette épingle à la planche … », avec le lien.
+
+Le carnet garde le lien et ce que vous en écrivez. L’image vient de Pinterest à chaque ouverture : c’est sa règle. Elle ne prend donc aucune place, mais ne s’affiche pas hors réseau, et disparaît si son auteur la retire. Une épingle d’un tableau secret ne s’affiche pas. Pour garder ou imprimer une image, enregistrez-la depuis Pinterest, puis ajoutez-la en photo.
+
 ## Rester à 0 €
 
 Trois réflexes suffisent :

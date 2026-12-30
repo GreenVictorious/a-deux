@@ -55,6 +55,7 @@ await verifier('sans connexion, la base ne montre rien', async () => { const r =
 await verifier('l’inscription publique est fermée', async () => (await fetch(`${base}/auth/v1/signup`, { method: 'POST', headers: { apikey: cle, 'content-type': 'application/json' }, body: JSON.stringify({ email: 'personne@example.com', password: 'jamais-accepte-1' }) })).status >= 400);
 await verifier('les assistants trouvent où se connecter', async () => { const r = await (await fetch(`${base}/auth/v1/.well-known/oauth-authorization-server`)).json(); return !!r.registration_endpoint; });
 await verifier('le serveur MCP refuse qui n’a pas de jeton', async () => (await fetch(`${base}/functions/v1/mcp`, { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' })).status === 401);
+try { const p = await (await fetch(`${base}/functions/v1/api/v1/sante/pinterest`)).json(); console.log(p.ok ? '  ✓ Pinterest répond' : '  · Pinterest ne répond pas à ce serveur : les épingles resteront des liens'); } catch { console.log('  · Pinterest : non vérifié'); }
 sortie('pret', 'oui'); sortie('url', base); sortie('cle', cle);
 writeFileSync('.env.production.local', `VITE_SUPABASE_URL=${base}\nVITE_SUPABASE_CLE=${cle}\n`);
 console.log(`\nTout est en place. Adresse pour les assistants : ${base}/functions/v1/mcp`);

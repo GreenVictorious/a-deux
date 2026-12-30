@@ -3,6 +3,7 @@ import { OPERATIONS, SCHEMA, schemaContrat } from '../src/domaine/contrat.ts';
 import { apercuGeneral } from '../src/domaine/resume.ts';
 import { PROFILS } from '../src/domaine/schema.ts';
 import { admin, CORS, env, Erreur, jeton, json, lireCorps, origine, rpc, rpcServeur, servir } from './commun.ts';
+import { lireEpingles } from './epingles.ts';
 import { annuler, budget, chercher, comparaison, executer, lireFiche, ouvrir, scenario } from './service.ts';
 
 const exigerJeton = (req: Request) => { const t = jeton(req); if (!t) throw new Erreur('Connexion requise', 401); return t; };
@@ -81,10 +82,17 @@ servir(async (req) => {
   const u = new URL(req.url); const chemin = u.pathname.replace(/^.*?\/api(?=\/|$)/, '').replace(/\/$/, ''); const route = `${req.method} ${chemin}`;
   try {
     if (route === 'GET /v1/sante') return json({ ok: true, version: 1, installe: await rpcServeur('installation_faite'), recherche: !!env('TAVILY_API_KEY') });
+    // Toujours la même épingle publique : dit si Pinterest répond à notre serveur, sans rien révéler d'autre.
+    if (route === 'GET /v1/sante/pinterest') { const [x] = await lireEpingles(['https://www.pinterest.com/pin/99360735500167749/']); return json({ ok: 'vignette' in x && !!x.vignette }, 200, { 'cache-control': 'public, max-age=3600' }); }
     if (route === 'GET /v1/contrat') return json(schemaContrat());
     if (route === 'GET /v1/openapi.json') return json(openapi(origine(req)));
     if (route === 'POST /v1/rejoindre') return json(await rejoindre(await lireCorps(req, 5000)));
     if (route === 'POST /v1/recherche') return await rechercher(req);
+    if (route === 'POST /v1/epingles') {
+      const t = exigerJeton(req); const d = await lireCorps(req, 10_000);
+      if (!(await rpc(t, 'est_membre', { p_espace: d.espace }))) throw new Erreur('Ce carnet n’est pas le vôtre', 403);
+      return json({ epingles: await lireEpingles(d.liens) });
+    }
 
     const s = await ouvrir(exigerJeton(req));
     if (route === 'GET /v1/resume') return json(apercuGeneral(s.etat));

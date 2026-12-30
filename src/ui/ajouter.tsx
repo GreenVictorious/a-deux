@@ -7,10 +7,12 @@ import { enumerer, aujourdhui, cleTexte } from '../domaine/format.ts';
 import { moments } from '../domaine/invites.ts';
 import { creer, modifier, posteDe, uid } from '../domaine/metier.ts';
 import { CATEGORIES, type Profil } from '../domaine/schema.ts';
+import { liensPinterest } from '../domaine/epingles.ts';
 import { fiche, monProfil, toutes, type Operation } from '../domaine/types.ts';
 import { Bouton, Choisir, Feuille, Note } from './base.tsx';
 import { ChampNeuf, Etiquette } from './champs.tsx';
 import { dire, direAvecRetour } from './messages.ts';
+import { RangerEpingles } from './epingles.tsx';
 import { ajouterFichier, BoutonFichier } from './pieces.tsx';
 import { aller } from './route.ts';
 
@@ -31,12 +33,14 @@ export function Ajouter({ onFermer, type, depart, idee }: { onFermer: () => void
     const titre = b.v.t.trim().slice(0, 240) || (ids.length > 1 ? `${ids.length} photos` : 'Une photo'); b.vider(); direAvecRetour('Dans « À classer »', agir([creer('idee', { titre, documents: ids, statut: 'a_classer' })]));
   };
   if (genre) return <Feuille titre={TITRES[genre]} onFermer={onFermer}><Neufs type={genre} depart={depart} idee={idee} onFini={onFermer} retour={type ? undefined : () => choisir(null)} /></Feuille>;
+  const epingles = liensPinterest(b.v.t).length > 0;
   return (
     <Feuille titre="Ajouter" onFermer={onFermer}>
       <form className="note-libre" onSubmit={note}>
-        <textarea data-depart="" rows={3} value={b.v.t} onChange={(x) => b.changer({ t: x.target.value })} placeholder="Une idée, un lien, une chose à ne pas oublier…" aria-label="Note rapide" onKeyDown={(x) => { if (x.key === 'Enter' && (x.metaKey || x.ctrlKey)) note(); }} onPaste={(x) => { const f = [...x.clipboardData.files]; if (f.length) { x.preventDefault(); void photos(f); } }} />
-        <div className="actions"><BoutonFichier photo libelle="Photo" onFichiers={(f) => void photos(f)} /><Bouton genre="plein" type="submit" disabled={!b.v.t.trim()}>Garder</Bouton></div>
+        <textarea data-depart="" rows={3} value={b.v.t} onChange={(x) => b.changer({ t: x.target.value })} placeholder="Une idée, un lien, une chose à ne pas oublier…" aria-label="Note rapide" onKeyDown={(x) => { if (x.key === 'Enter' && (x.metaKey || x.ctrlKey) && !epingles) note(); }} onPaste={(x) => { const f = [...x.clipboardData.files]; if (f.length) { x.preventDefault(); void photos(f); } }} />
+        {!epingles && <div className="actions"><BoutonFichier photo libelle="Photo" onFichiers={(f) => void photos(f)} /><Bouton genre="plein" type="submit" disabled={!b.v.t.trim()}>Garder</Bouton></div>}
       </form>
+      {epingles && <RangerEpingles texte={b.v.t} onFini={() => { b.vider(); onFermer(); }} />}
       <h3 className="ou">Ou directement</h3>
       <div className="tuiles">{TUILES.map(([k, l, i]) => <button type="button" key={k} onClick={() => choisir(k)}>{i}<span>{l}</span></button>)}</div>
       {!e.membres.length && <Note>Le carnet se prépare.</Note>}

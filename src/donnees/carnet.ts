@@ -11,6 +11,7 @@ import { valeursDecisives } from '../domaine/decisions.ts';
 import { uid } from '../domaine/metier.ts';
 import { etatVide, type Avis, type Conflit, type Etat, type FicheBrute, type Lot, type Operation, type Recu, type ValeurAvis } from '../domaine/types.ts';
 import { oublierBrouillons } from './brouillons.ts';
+import { oublierEpingles } from './epingles.ts';
 import * as idb from './idb.ts';
 import { ErreurServeur, type Sync, type Transport } from './transport.ts';
 
@@ -301,7 +302,7 @@ export async function quitter() {
   for (const u of adresses.values()) URL.revokeObjectURL(u); adresses.clear();
   const autre = second; fermer(); await ecriture; await idb.toutEffacer().catch(() => undefined);
   if (autre) { await idb.effacerBase(`a-deux-${autre.moi}`); await autre.deconnecter().catch(() => undefined); }
-  oublierBrouillons();
+  oublierBrouillons(); oublierEpingles();
   await t.deconnecter();
   base = etatVide(); vue = base; file = []; recalculer({ pret: false });
 }

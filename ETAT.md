@@ -10,7 +10,7 @@ Mis à jour le 30 décembre 2026.
 | --- | --- |
 | Parcours essentiel | Deux accès, première ouverture, Aujourd’hui, ajout en un geste, prestataires, invités, budget, synchronisation, travail sans réseau, serveur pour assistants |
 | Quotidien à deux | Avis et accords, conflits expliqués, tâches et rappels, devis, échéances, documents, rendez-vous de la semaine, historique annulable |
-| Choix | Recherche, comparaison à périmètre égal, scénarios, planches de style et vote secret, menus, plan de table, jour J |
+| Choix | Recherche, comparaison à périmètre égal, scénarios, planches de style, épingles Pinterest et vote secret, menus, plan de table, jour J |
 | Ordinateur | Deux connexions sur le même écran et avis côte à côte, vues d’ensemble des invités, prestataires et tâches, séance « À décider », recherche au clavier, glisser-déposer, fichiers déposés ou collés |
 | Mise en service | Import, exports PDF et CSV, sauvegarde et restauration, publication automatisée, guides |
 
@@ -21,12 +21,14 @@ Base PostgreSQL, comptes, fichiers, temps réel et OAuth de Supabase en local ; 
 | Suite | Résultat | Ce qu’elle prouve |
 | --- | --- | --- |
 | Types et compilation | sans erreur | |
-| Unitaires | 60 sur 60 | calculs du budget, invités par moment, accords, conflits, les neuf situations du cahier, sauvegarde à l’identique, stockage du téléphone plein, chaque avis envoyé par le bon compte, recherche dans le carnet |
-| Intégration | 36 sur 36 | droits, tiers refusé, écritures simultanées, annulation, vote secret, assistants par OAuth et MCP, accès coupé, recherche, plafond gratuit de fichiers |
-| Deux téléphones côte à côte | 11 sur 11 | invitation, temps réel, hors réseau même avec une connexion périmée, conflit, visite avec trois photos, devis jusqu’à la signature, menu et table sur le même invité, révélation, import sans doublon, assistant relié puis coupé |
+| Unitaires | 64 sur 64 | calculs du budget, invités par moment, accords, conflits, les neuf situations du cahier, sauvegarde à l’identique, stockage du téléphone plein, chaque avis envoyé par le bon compte, recherche dans le carnet |
+| Intégration | 44 sur 44 | droits, tiers refusé, écritures simultanées, annulation, vote secret, assistants par OAuth et MCP, accès coupé, recherche, plafond gratuit de fichiers |
+| Deux téléphones côte à côte | 12 sur 12 | invitation, temps réel, hors réseau même avec une connexion périmée, conflit, visite avec trois photos, devis jusqu’à la signature, menu et table sur le même invité, révélation, import sans doublon, assistant relié puis coupé |
 | À deux sur le même ordinateur | 10 sur 10 | deux vrais comptes, auteur de chaque avis relu dans la base, passage du clavier, vote secret, hors réseau, départ de l’un puis des deux, accès créé sur place, grille des invités, tâches glissées, devis déposé |
 | Fichiers | 4 sur 4 | version des témoins sans budget ni notes privées, planche, traiteur, placement, archive et restauration |
 | 23 écrans, en 360, 390 et 412 px, puis 1280, 1440 et 1920 px | 12 sur 12 | aucun débordement, boutons nommés et assez grands, aucune erreur |
+
+**Pinterest, pour de vrai** : lien court, lien long, tableau et épingle disparue, lus chez Pinterest par le code du serveur.
 
 Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHub Pages, installation proposée par le navigateur, ouverture sans réseau, site servi dans un sous-dossier comme sur GitHub Pages, page d’autorisation des assistants.
 
@@ -38,6 +40,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 - Les deux accès ont été créés, d’après Laurent.
 - **ChatGPT relié pour de vrai** par Laurent, sur ordinateur (« Plugins », « Add custom MCP server ») : une tâche demandée en conversation est arrivée dans le carnet.
 - **Synchronisation entre les deux comptes** : la tâche ajoutée par ChatGPT est arrivée chez Laurent puis chez Rebecca, d’après Laurent.
+- **Correctif du 30 décembre** : la base refusait toute fiche portant un lien (site d’un prestataire, source, démarche officielle). Trouvé en ajoutant les épingles, corrigé et mis en ligne le jour même. Un essai envoie désormais chaque champ de chaque fiche, et toutes les étapes proposées, à une vraie base.
 - Pas encore confirmés en ligne : les fichiers et photos, le travail sans réseau sur un vrai téléphone, l’icône installée. Premier retour traité : une tâche cherchée dans « À classer » n’y était pas, car elle va dans Tâches. Le carnet annonce maintenant ce que l’autre ajoute, où que l’on soit.
 
 ## Seulement simulé
@@ -45,6 +48,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 - **Android et iPhone** : tailles d’écran et toucher simulés par Chromium. Aucun essai sur un vrai téléphone, ni dans Safari.
 - **Ordinateur** : Chromium, en trois tailles d’écran. Aucun essai dans Safari, Firefox ou Edge.
 - **Claude** : un client de test suit le même protocole. Le vrai Claude n’a pas été relié.
+- **Partage depuis l’application Pinterest (Android)** : l’arrivée du partage est essayée dans Chromium, pas avec l’application. Il faut que l’icône du carnet soit installée.
 - **Recherche web** : fournisseur simulé, sans clé.
 - **Cloudflare Pages** : voie de secours, jamais essayée pour de vrai.
 

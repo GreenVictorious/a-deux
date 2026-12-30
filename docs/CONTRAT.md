@@ -105,7 +105,7 @@ Enregistrer un devis candidat. Omettre tout ce qui n’est pas écrit dans le do
 
 ## `inspiration.create`
 
-Ajouter une inspiration à une planche de style. Écriture directe, annulable.
+Ajouter une inspiration à une planche de style. Une épingle Pinterest s’ajoute par son lien : le carnet affiche l’image. Écriture directe, annulable.
 
 | Champ | Obligatoire | Valeur | Précision |
 | --- | --- | --- | --- |

@@ -57,15 +57,15 @@ export function BoutonFichier({ onFichiers, libelle = 'Photo ou document', photo
  * À l'ordinateur : déposer un devis ou une photo n'importe où sur la fiche, ou coller une image copiée.
  * Le premier bloc de pièces de la page ou de la feuille reçoit le tout.
  */
-function useDepot(ref: React.RefObject<HTMLElement | null>, onFichiers: (f: File[]) => void, actif: boolean) {
-  const recevoir = useRef(onFichiers); recevoir.current = onFichiers;
+export function useDepot(ref: React.RefObject<HTMLElement | null>, onFichiers: (f: File[]) => void, actif: boolean, /** Rend vrai quand le texte ou le lien lui convient. */ onTexte?: (t: string) => boolean) {
+  const recevoir = useRef(onFichiers); recevoir.current = onFichiers; const lireTexte = useRef(onTexte); lireTexte.current = onTexte;
   useEffect(() => {
     const zone = ref.current?.closest<HTMLElement>('dialog, .page'); if (!actif || !zone || zone.dataset.depot !== undefined) return; zone.dataset.depot = '';
-    const porte = (x: DragEvent) => !!x.dataTransfer?.types.includes('Files');
+    const porte = (x: DragEvent) => !!x.dataTransfer?.types.includes('Files') || (!!lireTexte.current && !!x.dataTransfer?.types.includes('text/uri-list')); const texte = (d: DataTransfer | null) => [d?.getData('text/uri-list'), d?.getData('text/plain')].filter(Boolean).join('\n');
     const survol = (x: DragEvent) => { if (!porte(x)) return; x.preventDefault(); x.dataTransfer!.dropEffect = 'copy'; zone.dataset.depot = 'survol'; };
     const sortie = (x: DragEvent) => { if (!zone.contains(x.relatedTarget as Node)) zone.dataset.depot = ''; };
-    const depot = (x: DragEvent) => { if (!porte(x)) return; x.preventDefault(); zone.dataset.depot = ''; const f = [...x.dataTransfer!.files]; if (f.length) recevoir.current(f); };
-    const coller = (x: ClipboardEvent) => { const f = [...(x.clipboardData?.files ?? [])]; const d = [...document.querySelectorAll('dialog[open]')].at(-1); if (!f.length || (d ?? zone) !== zone) return; x.preventDefault(); recevoir.current(f); };
+    const depot = (x: DragEvent) => { if (!porte(x)) return; x.preventDefault(); zone.dataset.depot = ''; if (lireTexte.current?.(texte(x.dataTransfer))) return; const f = [...x.dataTransfer!.files]; if (f.length) recevoir.current(f); };
+    const coller = (x: ClipboardEvent) => { const f = [...(x.clipboardData?.files ?? [])]; const d = [...document.querySelectorAll('dialog[open]')].at(-1); if ((d ?? zone) !== zone) return; if (!(x.target as HTMLElement).closest?.('input, textarea') && lireTexte.current?.(texte(x.clipboardData))) { x.preventDefault(); return; } if (!f.length) return; x.preventDefault(); recevoir.current(f); };
     zone.addEventListener('dragover', survol); zone.addEventListener('dragleave', sortie); zone.addEventListener('drop', depot); document.addEventListener('paste', coller);
     return () => { delete zone.dataset.depot; zone.removeEventListener('dragover', survol); zone.removeEventListener('dragleave', sortie); zone.removeEventListener('drop', depot); document.removeEventListener('paste', coller); };
   }, [actif]); // eslint-disable-line

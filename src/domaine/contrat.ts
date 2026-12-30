@@ -102,7 +102,7 @@ export const OPERATIONS: Record<string, Def> = {
     },
   },
   'inspiration.create': {
-    mode: 'direct', description: 'Ajouter une inspiration à une planche de style.', champs: oblige({ title: t('Titre', 160), note: t('Ce qui plaît', 8000), source_url: { t: 'url', d: 'Lien' }, board_id: { t: 'id', d: 'Identifiant de la planche' } }, 'title'),
+    mode: 'direct', description: 'Ajouter une inspiration à une planche de style. Une épingle Pinterest s’ajoute par son lien : le carnet affiche l’image.', champs: oblige({ title: t('Titre', 160), note: t('Ce qui plaît', 8000), source_url: { t: 'url', d: 'Lien' }, board_id: { t: 'id', d: 'Identifiant de la planche' } }, 'title'),
     versCarnet: (d, _o, _e, uid) => [{ action: 'creer', type: 'inspiration', id: uid(), champs: def({ titre: d.title, note: d.note, source_url: d.source_url, planche_id: d.board_id, genre: d.source_url ? 'lien' : undefined }) }],
   },
   'task.update': { mode: 'direct', cible: 'tache', description: 'Modifier une tâche existante.', champs: champsTache, versCarnet: (d, o) => modifier(o, versTache(d)) },

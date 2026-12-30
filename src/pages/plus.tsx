@@ -7,6 +7,8 @@ import { creer, modifier, uid } from '../domaine/metier.ts';
 import { estOuverte } from '../domaine/taches.ts';
 import { fiche, monProfil, projet, toutes, type Fiche } from '../domaine/types.ts';
 import { Ajouter, type Neuf } from '../ui/ajouter.tsx';
+import { lireLienPinterest } from '../domaine/epingles.ts';
+import { ImageEpingle } from '../ui/epingles.tsx';
 import { Bouton, BoutonIcone, Feuille, Ligne, Liste, Page, Prenom, Section, Vide } from '../ui/base.tsx';
 import { Champ } from '../ui/champs.tsx';
 import { dire, direAvecRetour } from '../ui/messages.ts';
@@ -28,7 +30,7 @@ export function PagePlus() {
 }
 export function AClasser() {
   const e = useEtat(); const l = toutes(e, 'idee').filter((i) => (i.data.statut ?? 'a_classer') === 'a_classer').sort((a, b) => b.cree_le.localeCompare(a.cree_le)); const gardees = toutes(e, 'idee').filter((i) => i.data.statut === 'gardee'); const [ouverte, ouvrir] = useState<string | null>(null); const i = fiche(e, 'idee', ouverte); const props = e.propositions.filter((p) => p.statut === 'en_attente');
-  const ligne = (x: Fiche<'idee'>) => <Ligne key={x.id} marge={x.data.documents?.[0] ? <Photo id={x.data.documents[0]} className="mini" /> : null} titre={x.data.titre} detail={[x.data.source_url && new URL(x.data.source_url).hostname.replace(/^www\./, ''), x.data.notes?.split('\n')[0].slice(0, 90)].filter(Boolean).join(' · ')} onClick={() => ouvrir(x.id)} chevron />;
+  const ligne = (x: Fiche<'idee'>) => <Ligne key={x.id} marge={x.data.documents?.[0] ? <Photo id={x.data.documents[0]} className="mini" /> : lireLienPinterest(x.data.source_url) ? <ImageEpingle url={x.data.source_url!} className="mini" /> : null} titre={x.data.titre} detail={[x.data.source_url && new URL(x.data.source_url).hostname.replace(/^www\./, ''), x.data.notes?.split('\n')[0].slice(0, 90)].filter(Boolean).join(' · ')} onClick={() => ouvrir(x.id)} chevron />;
   return (
     <Page titre="À classer" retour="#/plus">
       {props.length > 0 && <Section titre="Proposé par un assistant" note="Rien n’est appliqué tant que vous n’avez pas dit oui."><AValider /></Section>}
@@ -42,10 +44,10 @@ export function AClasser() {
 function Ranger({ i, onFermer }: { i: Fiche<'idee'>; onFermer: () => void }) {
   const e = useEtat(); const [vers, choisir] = useState<Neuf | null>(null); const [inspi, inspirer] = useState(false); const planches = toutes(e, 'planche').filter((p) => p.data.statut !== 'ecartee'); const docs = i.data.documents ?? []; const t = i.data.titre; const u = i.data.source_url; const n = [i.data.notes, u].filter(Boolean).join('\n');
   const depart: Partial<Record<Neuf, Record<string, unknown>>> = { tache: { titre: t, notes: i.data.notes, source_url: u, assignee: monProfil(e) }, prestataire: { nom: t.slice(0, 160), site: u, notes: i.data.notes }, decision: { question: t }, depense: { libelle: t.slice(0, 160) }, devis: { libelle: t.slice(0, 160) }, rendezvous: { titre: t.slice(0, 160), notes: n } };
-  const coller = (planche: string) => { const base = { planche_id: planche, note: i.data.notes, source_url: u }; const ops = docs.length ? docs.map((d, k) => creer('inspiration', { ...base, titre: k ? undefined : t.slice(0, 160), genre: 'photo', image_id: d }, uid())) : [creer('inspiration', { ...base, titre: t.slice(0, 160), genre: u ? 'lien' : undefined }, uid())]; direAvecRetour('Dans la planche', agir([...ops, modifier(i, { statut: 'archivee' })])); onFermer(); };
+  const coller = (planche: string) => { const base = { planche_id: planche, note: i.data.notes, source_url: u }; const nomme = !/^(Épingle|Tableau) Pinterest$/.test(t); const ops = docs.length ? docs.map((d, k) => creer('inspiration', { ...base, titre: k ? undefined : t.slice(0, 160), genre: 'photo', image_id: d }, uid())) : [creer('inspiration', { ...base, titre: nomme ? t.slice(0, 160) : undefined, genre: u ? 'lien' : undefined }, uid())]; direAvecRetour('Dans la planche', agir([...ops, modifier(i, { statut: 'archivee' })])); onFermer(); };
   if (vers) return <Ajouter type={vers} depart={depart[vers]} idee={i.id} onFermer={onFermer} />;
   return <Feuille titre="Qu’en fait-on ?" onFermer={onFermer} pied={<><Bouton genre="texte" onClick={() => { direAvecRetour('Archivée', agir([modifier(i, { statut: 'archivee' })])); onFermer(); }}>Archiver</Bouton>{i.data.statut !== 'gardee' && <Bouton onClick={() => { direAvecRetour('Gardée pour plus tard', agir([modifier(i, { statut: 'gardee' })])); onFermer(); }}>Plus tard</Bouton>}</>}>
-    {docs.length > 0 && <div className="vignettes">{docs.map((d) => <Photo key={d} id={d} />)}</div>}<div className="champs"><Champ f={i} cle="titre" sansLibelle /><Champ f={i} cle="notes" sansLibelle placeholder="Précisions" /></div>{u && <p><a href={u} target="_blank" rel="noreferrer">{new URL(u).hostname}</a></p>}
+    {docs.length > 0 && <div className="vignettes">{docs.map((d) => <Photo key={d} id={d} />)}</div>}{!docs.length && lireLienPinterest(u) && <ImageEpingle url={u!} className="grande" />}<div className="champs"><Champ f={i} cle="titre" sansLibelle /><Champ f={i} cle="notes" sansLibelle placeholder="Précisions" /></div>{u && <p><a href={u} target="_blank" rel="noreferrer">{new URL(u).hostname}</a></p>}
     {inspi ? <><h3>Dans quelle planche ?</h3><div className="tuiles">{planches.map((p) => <button key={p.id} type="button" onClick={() => coller(p.id)}><span>{p.data.nom}</span></button>)}{!planches.length && <button type="button" onClick={() => aller('#/style')}>Créer une planche d’abord</button>}</div></> : <div className="tuiles"><button type="button" onClick={() => inspirer(true)}><Palette /><span>Inspiration</span></button><button type="button" onClick={() => choisir('prestataire')}><Store /><span>Prestataire</span></button><button type="button" onClick={() => choisir('tache')}><ListChecks /><span>Tâche</span></button><button type="button" onClick={() => choisir('decision')}><Eye /><span>À décider</span></button><button type="button" onClick={() => choisir('depense')}><span>Dépense</span></button><button type="button" onClick={() => choisir('devis')}><span>Devis</span></button></div>}
   </Feuille>;
 }

@@ -12,6 +12,8 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || !u.href.startsWith(ici)) return;
+  // Un partage reçu d'une autre application reste sur l'appareil : la page gardée s'ouvre, rien ne part vers l'hébergeur.
+  if (e.request.mode === 'navigate' && u.search.includes('partage_')) { e.respondWith(caches.match(ici, { ignoreVary: true }).then((r) => r ?? fetch(ici))); return; }
   // L'adresse peut être partagée avec d'autres sites : si l'un d'eux a vidé nos fichiers, on les remet à la prochaine ouverture.
   if (e.request.mode === 'navigate') { e.waitUntil(caches.has(VERSION).then((la) => la || remplir()).catch(() => undefined)); e.respondWith(fetch(e.request).catch(() => caches.match(ici, { ignoreVary: true }))); return; }
   e.respondWith(caches.match(e.request, { ignoreSearch: true, ignoreVary: true }).then((r) => r ?? fetch(e.request)));
