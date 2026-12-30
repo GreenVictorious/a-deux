@@ -37,7 +37,8 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 - Le site s’ouvre sans erreur dans Chromium, en taille ordinateur et téléphone, jusqu’à l’écran du premier accès.
 - Les deux accès ont été créés, d’après Laurent.
 - **ChatGPT relié pour de vrai** par Laurent, sur ordinateur (« Plugins », « Add custom MCP server ») : une tâche demandée en conversation est arrivée dans le carnet.
-- Pas encore confirmés en ligne : la synchronisation entre deux appareils, les fichiers. Premier retour : une tâche cherchée dans « À classer » n’y était pas, car elle va dans Tâches. Le carnet annonce maintenant ce que l’autre ajoute, où que l’on soit.
+- **Synchronisation entre les deux comptes** : la tâche ajoutée par ChatGPT est arrivée chez Laurent puis chez Rebecca, d’après Laurent.
+- Pas encore confirmés en ligne : les fichiers et photos, le travail sans réseau sur un vrai téléphone, l’icône installée. Premier retour traité : une tâche cherchée dans « À classer » n’y était pas, car elle va dans Tâches. Le carnet annonce maintenant ce que l’autre ajoute, où que l’on soit.
 
 ## Seulement simulé
 
@@ -50,7 +51,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 ## À connecter, avec vos comptes
 
 1. ~~GitHub Pages, projet Supabase gratuit, quatre secrets~~ : fait.
-2. Confirmer la synchronisation entre vos deux téléphones, puis installer l’icône.
+2. ~~Vos deux accès et la synchronisation~~ : fait. Reste l’icône sur chaque téléphone.
 3. ~~ChatGPT de Laurent~~ : fait. Celui de Rebecca, ou Claude, si vous le souhaitez.
 
 **Règle du projet : 0 €.** Aucune carte bancaire, aucune formule payante. L’app refuse les fichiers au-delà de 900 Mo et la mise en ligne s’arrête si Supabase n’est pas gratuit. Détail dans [docs/GUIDE.md](docs/GUIDE.md).
@@ -64,7 +65,7 @@ Aussi vérifiés : cohabitation avec d’autres sites sur la même adresse GitHu
 
 ## Prochaine action
 
-Suivre [docs/GUIDE.md](docs/GUIDE.md), à partir de la vérification de l’étape 5.
+Suivre [docs/GUIDE.md](docs/GUIDE.md), étape 6 : l’icône sur chaque appareil. Puis une première sauvegarde, dans Réglages.
 
 Pour reprendre dans Claude Code, avec le dépôt ouvert :
 
