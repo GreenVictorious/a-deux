@@ -1,21 +1,18 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Copy, Download, KeyRound, LogOut, Plus, Share2, Trash2, Upload, UserPlus } from 'lucide-react';
-import { agir, choisirEncre, etatCourant, leTransport, quitter, useEtat, useStatut } from '../donnees/carnet.ts';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { Copy, Download, KeyRound, LogOut, Plus, Share2, Trash2, UserPlus } from 'lucide-react';
+import { agir, choisirEncre, leTransport, quitter, useEtat, useStatut } from '../donnees/carnet.ts';
 import { recommencerDemo } from '../donnees/demo.ts';
-import { faireSauvegarde, ouvrirArchive, restaurer, type Archive } from '../donnees/zip.ts';
-import { csvBudget, csvInvites, csvPaiements, csvPrestataires, csvTaches } from '../domaine/exports.ts';
-import { seSouvenir, souvenir } from '../donnees/brouillons.ts';
 import { installation } from '../donnees/installation.ts';
-import { aujourdhui, dateLongue, dateMoyenne, heureFr, instantCourt, pluriel } from '../domaine/format.ts';
+import { aujourdhui, dateLongue, dateMoyenne, heureFr, pluriel } from '../domaine/format.ts';
 import { moments } from '../domaine/invites.ts';
 import { changerDate, creer, modifier, supprimer, uid } from '../domaine/metier.ts';
-import { planifierRestauration } from '../domaine/sauvegarde.ts';
 import { CATEGORIES, type Profil } from '../domaine/schema.ts';
 import { apercuDeplacement } from '../domaine/taches.ts';
 import { autreMembre, fiche, monProfil, projet, toutes, type Fiche } from '../domaine/types.ts';
 import { Bouton, Choisir, Confirmer, cx, Depliant, DeuxEncres, Feuille, Ligne, Liste, Note, Page, Prenom, Section } from '../ui/base.tsx';
 import { Champ, Etiquette } from '../ui/champs.tsx';
-import { copier, nomFichier, telecharger } from '../ui/fichiers.ts';
+import { derniereCopie } from '../ui/copies.tsx';
+import { copier } from '../ui/fichiers.ts';
 import { dire, direAvecRetour } from '../ui/messages.ts';
 import { PLACE_MAX } from '../ui/pieces.tsx';
 import { TroisPriorites } from './premier-pas.tsx';
@@ -40,7 +37,7 @@ export function Reglages() {
       <Section titre="Couleurs"><div className="corps champs"><Etiquette libelle="Mon encre" aide="La couleur de vos avis et de votre prénom, partout où le carnet s’ouvre."><Palette valeur={mienne} exclue={autre?.encre} onChange={choisirEncre} /></Etiquette><DeuxEncres taille={44} /><Etiquette libelle="Accent du carnet" aide="Distinct du style du mariage."><Palette valeur={p.data.accent ?? '#1F5E47'} onChange={(c) => agir([modifier(p, { accent: c })])} /></Etiquette></div></Section>
       <Section titre="Accès">{demo ? <p className="corps discret">Dans la démonstration, passez d’un profil à l’autre avec le bandeau du haut.</p> : <Acces />}</Section>
       <Installer />
-      <Section titre="Sauvegarde et exports"><Sauvegardes /></Section>
+      <Section titre="Sauvegarde"><Liste><Ligne titre="Sauvegarder ou restaurer le carnet" detail={derniereCopie(e.espace.sauvegarde_le)} lien="#/sauvegarde" chevron /></Liste></Section>
       <Section titre="Place"><Place /></Section>
       <div className="corps espace">{demo ? <Bouton onClick={() => { recommencerDemo(); location.reload(); }}>Remettre la démonstration à zéro</Bouton> : <Deconnexion />}</div>
       {date && <ChangerDate p={p} onFermer={() => dater(false)} />}{m && <FicheMoment id={m} onFermer={() => ouvrir(null)} />}
@@ -88,20 +85,6 @@ function Place() {
     <p className="discret">{total > PLACE_MAX * 0.85 ? 'Bientôt plein : l’app refusera alors les nouveaux fichiers, pour rester gratuite.' : 'Une fois pleine, l’app refuse les nouveaux fichiers, pour rester gratuite.'}</p>
     {gain > 1e5 && retires.length > 0 && <div className="actions"><Bouton petit icone={<Trash2 />} disabled={!s.enLigne || s.attente > 0} onClick={() => demander(true)}>Libérer {mo(gain)} de fichiers retirés</Bouton></div>}
     {sur && <Confirmer titre="Effacer les fichiers déjà retirés ?" texte={`${pluriel(retires.length, 'fichier retiré ne pourra', 'fichiers retirés ne pourront')} plus être rétabli${retires.length > 1 ? 's' : ''} depuis l’historique. Ceux du carnet ne changent pas.`} oui="Effacer" danger onOui={() => void liberer()} onNon={() => demander(false)} />}</div>;
-}
-function Sauvegardes() {
-  const e = useEtat(); const [etat, dire2] = useState<string | null>(null); const [a, ouvrir] = useState<Archive | null>(null); const r = useRef<HTMLInputElement>(null); const jour = aujourdhui();
-  const sauver = async () => { dire2('Préparation'); try { const { blob, manquants } = await faireSauvegarde((n, t) => dire2(`Fichiers : ${n} sur ${t}`)); telecharger(blob, `a-deux-${jour}.zip`); seSouvenir('a-deux:sauvegarde', new Date().toISOString()); dire(manquants.length ? `Sauvegarde faite, sans ${pluriel(manquants.length, 'fichier indisponible', 'fichiers indisponibles')}` : 'Sauvegarde enregistrée', manquants.length ? { genre: 'erreur' } : {}); } catch (x) { dire((x as Error).message, { genre: 'erreur' }); } dire2(null); };
-  const der = souvenir('a-deux:sauvegarde'); const t = (nom: string, f: (x: typeof e) => string) => <Bouton petit key={nom} onClick={() => telecharger(f(etatCourant()), nomFichier(nom, 'csv'), 'text/csv;charset=utf-8')}>{nom}</Bouton>;
-  return <div className="corps champs"><p>Une archive avec tout le carnet, les tableaux et les fichiers. {der ? `Dernière sur cet appareil : ${instantCourt(der)}.` : 'Aucune faite depuis cet appareil.'} Une par mois suffit, à garder dans un endroit privé.</p><div className="actions"><Bouton genre="plein" icone={<Download />} disabled={!!etat} onClick={() => void sauver()}>{etat ?? 'Sauvegarder'}</Bouton><Bouton icone={<Upload />} disabled={!!etat} onClick={() => r.current?.click()}>Restaurer</Bouton></div>
-    <input ref={r} type="file" hidden accept=".zip,.json,application/zip,application/json" data-restaurer onChange={(x) => { const f = x.target.files?.[0]; x.target.value = ''; if (f) void ouvrirArchive(f).then(ouvrir, (y: Error) => dire(y.message, { genre: 'erreur' })); }} />
-    <Depliant titre="Un seul tableau, en CSV"><div className="actions">{t('Invités', csvInvites)}{t('Budget', csvBudget)}{t('Paiements', csvPaiements)}{t('Tâches', csvTaches)}{t('Prestataires', csvPrestataires)}</div><p className="discret espace">Le tableau des invités contient des données personnelles.</p></Depliant>{a && <Restaurer a={a} onFermer={() => ouvrir(null)} />}</div>;
-}
-function Restaurer({ a, onFermer }: { a: Archive; onFermer: () => void }) {
-  const e = useEtat(); const [mode, choisir] = useState<'manquantes' | 'retour'>('manquantes'); const p = planifierRestauration(e, a.sauvegarde, mode); const [etat, suivre] = useState<string | null>(null);
-  const faire = async () => { suivre('Restauration'); const r = await restaurer(a, mode, suivre); suivre(null); dire(r.message, r.ok ? {} : { genre: 'erreur' }); if (r.ok) onFermer(); };
-  return <Feuille titre="Restaurer une sauvegarde" onFermer={onFermer} pied={<Bouton genre="plein" disabled={!!etat || !p.lots.length} onClick={() => void faire()}>{etat ?? 'Restaurer'}</Bouton>}><p>Sauvegarde du {dateLongue(a.sauvegarde.le.slice(0, 10))}, {pluriel(a.sauvegarde.fiches.length, 'fiche')}.</p><Etiquette libelle="Que faire ?"><Choisir libelle="Mode" options={[['manquantes', 'Remettre ce qui manque'], ['retour', 'Revenir à cette version']] as const} valeur={mode} onChange={choisir} /></Etiquette>
-    <ul className="puces"><li>{pluriel(p.recreees + p.remises, 'fiche absente sera remise', 'fiches absentes seront remises')}.</li>{mode === 'retour' && <li>{pluriel(p.retablies, 'fiche reprendra ses anciennes valeurs', 'fiches reprendront leurs anciennes valeurs')}.</li>}<li>Ce qui a été ajouté depuis reste en place.</li></ul><p className="discret">Les avis appartiennent à chacun : ils ne sont pas recréés s’ils ont disparu.</p></Feuille>;
 }
 function Deconnexion() {
   const s = useStatut(); const [sur, demander] = useState(false); const e = useEtat(); const autre = s.duo && e.membres.find((m) => m.user_id === s.duo)?.profil;

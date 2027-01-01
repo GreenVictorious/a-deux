@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { CalendarHeart, Eye, FolderOpen, History, Inbox, ListChecks, Palette, Scale, Search, Settings, Sparkles, Store, Undo2 } from 'lucide-react';
+import { CalendarHeart, DatabaseBackup, Eye, FolderOpen, History, Inbox, ListChecks, Palette, Scale, Search, Settings, Sparkles, Store, Undo2 } from 'lucide-react';
 import { agir, annulerLot, useEtat } from '../donnees/carnet.ts';
 import { raconter } from '../domaine/alertes.ts';
 import { dateJour, jourParis, pluriel } from '../domaine/format.ts';
@@ -14,6 +14,7 @@ import { Champ } from '../ui/champs.tsx';
 import { dire, direAvecRetour } from '../ui/messages.ts';
 import { Photo } from '../ui/pieces.tsx';
 import { aller } from '../ui/route.ts';
+import { derniereCopie } from '../ui/copies.tsx';
 import { demanderTrouver } from '../ui/trouver.tsx';
 import { AValider } from './assistants.tsx';
 
@@ -24,7 +25,7 @@ export function PagePlus() {
     <Page titre="Plus" actions={<BoutonIcone libelle="Trouver dans le carnet" onClick={demanderTrouver}><Search /></BoutonIcone>}>
       <Section titre="Choisir"><Liste>{l('#/rechercher', <Search />, 'Rechercher un prestataire')}{l('#/prestataires', <Store />, 'Nos prestataires', v.length ? `${pluriel(v.length, 'fiche')}, ${pluriel(v.filter((x) => x.data.statut === 'retenu').length, 'réservé')}` : undefined)}{l('#/comparer', <Scale />, 'Comparer des offres')}{l('#/style', <Palette />, 'Notre style')}</Liste></Section>
       <Section titre="Avancer"><Liste>{l('#/a-classer', <Inbox />, 'À classer', 'Idées, liens et photos notés au vol', boite)}{l('#/taches', <ListChecks />, 'Tâches', t ? pluriel(t, 'ouverte') : undefined)}{l('#/semaine', <Eye />, 'Le point de la semaine')}{l('#/jour-j', <CalendarHeart />, 'Le jour J')}</Liste></Section>
-      <Section titre="Garder"><Liste>{l('#/documents', <FolderOpen />, 'Documents')}{l('#/historique', <History />, 'Historique', 'Qui a changé quoi, et revenir en arrière')}{l('#/assistants', <Sparkles />, 'Assistants', 'Claude et ChatGPT')}{l('#/reglages', <Settings />, 'Réglages', p?.data.date ? undefined : 'Date, moments, accès, sauvegarde')}</Liste></Section>
+      <Section titre="Garder"><Liste>{l('#/documents', <FolderOpen />, 'Documents')}{l('#/historique', <History />, 'Historique', 'Qui a changé quoi, et revenir en arrière')}{l('#/assistants', <Sparkles />, 'Assistants', 'Claude et ChatGPT')}{l('#/sauvegarde', <DatabaseBackup />, 'Sauvegarde', derniereCopie(e.espace.sauvegarde_le))}{l('#/reglages', <Settings />, 'Réglages', p?.data.date ? undefined : 'Date, moments, couleurs, accès')}</Liste></Section>
     </Page>
   );
 }

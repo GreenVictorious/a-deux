@@ -29,6 +29,7 @@ describe('connexion OAuth', () => {
     const appel = async (f: string, b: object) => (await fetch(`${URL_SB}/rest/v1/rpc/${f}`, { method: 'POST', headers: h, body: JSON.stringify(b) })).status;
     expect(await appel('synchroniser', {})).toBe(403); expect(await appel('synchroniser', { p_espace: c.espace })).toBe(403);
     expect(await appel('appliquer_lots', { p_espace: c.espace, p_lots: [lot(creer('idee', { titre: 'x' }))] })).toBe(403);
+    expect(await appel('marquer_sauvegarde', { p_espace: c.espace })).toBe(403);
     expect(await appel('donner_avis', { p_espace: c.espace, p_sujet: lieu, p_nature: 'accord', p_valeur: 'oui' })).toBe(403);
     expect(await appel('autoriser_assistant', { p_espace: c.espace, p_client_id: 'x', p_nom: 'x', p_portee: 'ecriture' })).toBe(403);
     expect(await (await fetch(`${URL_SB}/storage/v1/object/list/documents`, { method: 'POST', headers: h, body: JSON.stringify({ prefix: c.espace }) })).json()).toEqual([]);

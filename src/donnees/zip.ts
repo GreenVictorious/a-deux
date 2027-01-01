@@ -6,20 +6,24 @@ import { agir, envoyerFichier, etatCourant, garderFichier, lireFichier } from '.
 
 const LISEZ = `À deux : sauvegarde complète
 
-carnet.json      tout le carnet, à redonner à l'app pour le restaurer (Plus, Réglages, Sauvegarde)
+carnet.json      tout le carnet, à redonner à l'app pour le restaurer (page Sauvegarde, « Restaurer »)
 tableaux/        les mêmes informations en CSV, lisibles dans un tableur
 calendrier.ics   échéances et rendez-vous
 fichiers/        photos, devis, contrats
 
 Ce dossier contient des données personnelles, dont celles de vos invités. Gardez-le dans un endroit privé.
 `;
-export async function faireSauvegarde(progres: (fait: number, total: number) => void): Promise<{ blob: Blob; manquants: string[] }> {
+export async function faireSauvegarde(progres: (fait: number, total: number) => void): Promise<{ blob: Blob; manquants: string[]; fiches: number }> {
   const e = etatCourant(); const docs = toutes(e, 'document'); const manquants: string[] = []; const f: AsyncZippable = {
     'LISEZ-MOI.txt': strToU8(LISEZ), 'carnet.json': strToU8(JSON.stringify(sauvegarder(e), null, 1)), 'calendrier.ics': strToU8(ics(evenementsCalendrier(e))),
     'tableaux/invites.csv': strToU8(csvInvites(e)), 'tableaux/budget.csv': strToU8(csvBudget(e)), 'tableaux/paiements.csv': strToU8(csvPaiements(e)), 'tableaux/taches.csv': strToU8(csvTaches(e)), 'tableaux/prestataires.csv': strToU8(csvPrestataires(e)),
   };
   let n = 0; for (const d of docs) { try { f[`fichiers/${d.data.chemin.split('/').pop()}`] = [new Uint8Array(await (await lireFichier(d.data.chemin)).arrayBuffer()), { level: 0 }]; } catch { manquants.push(d.data.nom); } progres(++n, docs.length); }
-  return { blob: new Blob([await new Promise<Uint8Array<ArrayBuffer>>((ok, ko) => zip(f, (x, b) => (x ? ko(x) : ok(b as Uint8Array<ArrayBuffer>))))], { type: 'application/zip' }), manquants };
+  const u = await new Promise<Uint8Array<ArrayBuffer>>((ok, ko) => zip(f, (x, b) => (x ? ko(x) : ok(b as Uint8Array<ArrayBuffer>))));
+  // Une copie ne vaut que si elle se relit : on la rouvre avant de dire qu'elle est faite.
+  const relu = await new Promise<Unzipped>((ok, ko) => unzip(u, { filter: (x) => x.name === 'carnet.json' }, (x, b) => (x ? ko(x) : ok(b)))); const fiches = lireSauvegarde(JSON.parse(strFromU8(relu['carnet.json'])))?.fiches.length ?? 0;
+  if (fiches !== lireSauvegarde(sauvegarder(e))?.fiches.length) throw new Error('La copie ne se relit pas. Réessayez.');
+  return { blob: new Blob([u], { type: 'application/zip' }), manquants, fiches };
 }
 export type Archive = { sauvegarde: Sauvegarde; fichiers: Unzipped };
 export async function ouvrirArchive(f: File): Promise<Archive> {

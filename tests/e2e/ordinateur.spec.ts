@@ -32,6 +32,14 @@ test('chacun répond sur sa ligne, et la base garde le bon auteur', async () => 
   await P.getByRole('button', { name: 'Laurent est d’accord' }).click(); await expect.poll(() => avis(lieu, 'accord')).toBe('laurent oui, rebecca oui'); await expect(P.getByText('Vous êtes d’accord tous les deux.')).toBeVisible(); await image('accord');
 });
 
+test('un avis changé ou retiré sur un autre appareil change ici aussi', async () => {
+  const ailleurs = await connecter('laurent@essai.test'); const dit = async (nom: string, args: object) => expect((await ailleurs.sb.rpc(nom, { p_espace: espace, p_sujet: lieu, ...args })).error).toBeNull(); const revenir = () => P.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await va(`#/prestataires/${lieu}`); await expect(P.getByText('Vous êtes d’accord tous les deux.')).toBeVisible();
+  await dit('retirer_avis', { p_nature: 'accord' }); await revenir(); await expect(P.getByRole('button', { name: 'Laurent est d’accord' })).toBeVisible(); await expect(P.getByRole('button', { name: 'Retirer l’accord de Rebecca' })).toBeVisible();
+  await dit('donner_avis', { p_nature: 'avis', p_valeur: 'sans_moi' }); await revenir(); await expect(voix('Laurent').getByRole('radio', { name: 'Sans moi' })).toBeChecked();
+  await dit('donner_avis', { p_nature: 'avis', p_valeur: 'pourquoi_pas' }); await dit('donner_avis', { p_nature: 'accord', p_valeur: 'oui' }); await revenir(); await expect(P.getByText('Vous êtes d’accord tous les deux.')).toBeVisible();
+});
+
 test('À décider s’ouvre sur ce qui attend, et passe d’un sujet à l’autre', async () => {
   const r = await connecter('rebecca@essai.test'); const { error } = await r.sb.rpc('donner_avis', { p_espace: espace, p_sujet: traiteur, p_nature: 'avis', p_valeur: 'adore', p_commentaire: 'Le pain !' }); expect(error).toBeNull();
   await va('#/'); await va('#/decider'); await expect(P).toHaveURL(/#\/decider\/.+/); await expect(P.getByRole('heading', { name: 'Il manque un avis' })).toBeVisible(); await P.locator('.gauche').getByRole('link', { name: /Table ronde/ }).click();
@@ -56,6 +64,12 @@ test('vues d’ensemble : tout le monde sur une grille, les tâches se répartis
   await expect.poll(() => sql("select count(*) from fiches f, jsonb_each_text(f.data->'presences') p where f.type='invite' and p.value='present'")).toBe('1'); await g.getByRole('checkbox', { name: 'Sélectionner Famille Orme' }).click(); await g.getByRole('button', { name: /Vin d’honneur/ }).click(); await P.locator('.barre-lot select').selectOption({ label: 'En attente' });
   await expect.poll(() => sql("select count(*) from fiches f, jsonb_each_text(f.data->'presences') p where f.type='invite' and p.value='en_attente'")).toBe('3'); await image('invites');
   await va('#/taches'); await P.locator('.carte-tache', { hasText: 'Appeler la mairie' }).dragTo(P.getByRole('region', { name: /^Rebecca,/ })); await expect.poll(() => sql("select data->>'assignee' from fiches where data->>'titre'='Appeler la mairie'")).toBe('Rebecca'); await expect(P.getByRole('region', { name: /^À répartir,/ })).toHaveCount(0); await image('taches');
+});
+
+test('l’accueil rappelle de garder une copie, un geste suffit, et l’autre compte le sait', async () => {
+  await va('#/'); await expect(P.getByRole('heading', { name: 'Garder une copie' })).toBeVisible(); const [d] = await Promise.all([P.waitForEvent('download'), P.getByRole('button', { name: 'Sauvegarder', exact: true }).click()]); expect(d.suggestedFilename()).toMatch(/^a-deux-\d{4}-\d{2}-\d{2}\.zip$/);
+  await expect(P.getByRole('heading', { name: 'Garder une copie' })).toHaveCount(0); await expect.poll(() => sql(`select (sauvegarde_le > now() - interval '1 minute')::text from espaces where id='${espace}'`)).toBe('true'); await va('#/sauvegarde'); await expect(P.getByText('Dernière copie aujourd’hui')).toBeVisible(); await image('sauvegarde');
+  sql(`update espaces set sauvegarde_le = now() - interval '40 days', seq = seq + 1 where id='${espace}'`); await P.reload(); await va('#/'); await expect(P.getByText('Un geste suffit, pour ne jamais rien perdre.')).toBeVisible(); await image('rappel');
 });
 
 test('trouver au clavier, déposer un devis sur la fiche', async () => {

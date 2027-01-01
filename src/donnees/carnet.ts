@@ -58,19 +58,22 @@ function recalculer(s: Partial<Statut> = {}) {
 }
 function simuler(e: Etat, nom: string, a: Record<string, any>, le: string, qui: string = e.moi): Etat {
   const meme = (x: Avis) => x.sujet_id === a.p_sujet && x.option === (a.p_option ?? '') && x.nature === a.p_nature && x.auteur === qui;
-  if (nom === 'donner_avis') return { ...e, avis: [...e.avis.filter((x) => !meme(x)), { id: `local-${a.p_sujet}-${a.p_nature}-${a.p_option ?? ''}`, sujet_id: a.p_sujet, option: a.p_option ?? '', auteur: qui, nature: a.p_nature, valeur: a.p_valeur, commentaire: a.p_commentaire ?? null, groupe: a.p_groupe ?? null, fige: a.p_fige ?? null, modifie_le: le, supprime_le: null }] };
+  if (nom === 'donner_avis') return { ...e, avis: [...e.avis.filter((x) => !meme(x)), { id: `local-${qui}-${a.p_sujet}-${a.p_nature}-${a.p_option ?? ''}`, sujet_id: a.p_sujet, option: a.p_option ?? '', auteur: qui, nature: a.p_nature, valeur: a.p_valeur, commentaire: a.p_commentaire ?? null, groupe: a.p_groupe ?? null, fige: a.p_fige ?? null, modifie_le: le, supprime_le: null }] };
   if (nom === 'retirer_avis') return { ...e, avis: e.avis.filter((x) => !meme(x)) };
   if (nom === 'devoiler') return e.devoilements.some((d) => d.groupe === a.p_groupe && d.auteur === qui) ? e : { ...e, devoilements: [...e.devoilements, { groupe: a.p_groupe, auteur: qui, le }] };
   if (nom === 'refuser_proposition') return { ...e, propositions: e.propositions.map((p) => (p.id === a.p_id ? { ...p, statut: 'refusee' } : p)) };
   if (nom === 'marquer_vu') return { ...e, membres: e.membres.map((m) => (m.user_id === qui ? { ...m, vu_seq: Math.max(m.vu_seq, a.p_seq) } : m)) };
   if (nom === 'choisir_encre') return { ...e, membres: e.membres.map((m) => (m.user_id === qui ? { ...m, encre: a.p_encre } : m)) };
+  if (nom === 'marquer_sauvegarde') return { ...e, espace: { ...e.espace, sauvegarde_le: le } };
   return e;
 }
 
 function fusionner(s: Sync, complet: boolean) {
   const fiches = new Map(complet ? [] : base.fiches);
   for (const f of s.fiches) { const a = fiches.get(f.id); if (!a || a.version <= f.version) fiches.set(f.id, f); }
-  const avis = new Map((complet ? [] : base.avis).map((a) => [a.id, a]));
+  // Un avis donné ici porte un nom provisoire. Dès que le serveur parle de cet avis, c'est lui qui fait foi, même pour dire qu'il a été retiré.
+  const memeAvis = (a: Avis) => [a.auteur, a.sujet_id, a.nature, a.option].join(' '); const dits = new Set(s.avis.map(memeAvis));
+  const avis = new Map((complet ? [] : base.avis.filter((a) => !(a.id.startsWith('local-') && dits.has(memeAvis(a))))).map((a) => [a.id, a]));
   for (const a of s.avis) if (a.supprime_le) avis.delete(a.id); else avis.set(a.id, a);
   const journal = complet ? s.journal : [...base.journal, ...s.journal.filter((j) => !base.journal.some((x) => x.id === j.id))].slice(-600);
   base = { ...base, espace: s.espace!, membres: s.membres, fiches, avis: [...avis.values()], votesCaches: s.votes_caches, devoilements: s.devoilements, journal, propositions: s.propositions, acces: s.acces };
@@ -209,6 +212,7 @@ export function donnerAccord(sujet: string, option = '', qui?: string) {
 export const retirerAvis = (sujet: string, nature: 'avis' | 'accord', option = '', qui?: string) => geste('retirer_avis', { p_sujet: sujet, p_nature: nature, p_option: option }, qui);
 export const devoiler = (groupe: string) => geste('devoiler', { p_groupe: groupe });
 export const choisirEncre = (encre: string) => geste('choisir_encre', { p_encre: encre });
+export const noterCopie = () => geste('marquer_sauvegarde', {});
 export const refuserProposition = (id: string) => geste('refuser_proposition', { p_id: id });
 export const marquerVu = (seq: number) => { if (seq > (vue.membres.find((m) => m.user_id === vue.moi)?.vu_seq ?? 0)) geste('marquer_vu', { p_seq: seq }); };
 
@@ -259,7 +263,8 @@ export async function ouvrir(t: Transport) {
   statut = { attente: 0, problemes: [], envoi: false, enLigne: navigator.onLine !== false, pret: false, derniere: null, panne: null, fragile: false, duo: null };
   try {
     const c = await idb.lire<Omit<Etat, 'fiches'> & { fiches: FicheBrute[] }>('cache', 'etat');
-    if (c?.espace.id && c.moi === t.moi) { base = { ...etatVide(t.moi), ...c, fiches: new Map(c.fiches.map((f) => [f.id, f])) }; statut.pret = true; }
+    // Un avis resté provisoire dans ce qui était gardé ici peut être périmé : on redemande tout, une fois.
+    if (c?.espace.id && c.moi === t.moi) { base = { ...etatVide(t.moi), ...c, ...(c.avis.some((a) => a.id.startsWith('local-')) ? { espace: { ...c.espace, seq: 0 } } : {}), fiches: new Map(c.fiches.map((f) => [f.id, f])) }; statut.pret = true; }
     file = (await idb.lireTout<Geste>('file')).sort((a, b) => a.n - b.n);
   } catch { /* stockage indisponible : l'app marche en ligne */ }
   recalculer();

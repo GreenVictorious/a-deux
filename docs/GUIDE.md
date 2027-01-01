@@ -75,8 +75,9 @@ Suivez [ASSISTANTS.md](ASSISTANTS.md).
 
 ## Au quotidien
 
-- **Sauvegarder** : une fois par mois, Plus, Réglages, « Sauvegarder ». L’archive contient tout le carnet, des tableaux CSV et les fichiers. Rangez-la dans un endroit privé. Le plan gratuit de Supabase ne fait pas de sauvegarde à votre place.
-- **Restaurer** : même endroit, « Restaurer ». L’app montre d’abord ce qui va changer. Vous pouvez ne remettre que ce qui manque, ou revenir à l’état sauvegardé.
+- **Sauvegarder** : Plus, Sauvegarde, « Sauvegarder maintenant ». Un seul fichier contient tout le carnet, des tableaux CSV, les photos et les documents. Rangez-le dans un endroit privé. Au bout de trente jours sans copie, l’accueil le rappelle ; une copie faite par l’un compte pour les deux.
+- **Sauvegarde toute seule**, sur un ordinateur avec Chrome ou Edge : même page, « Choisir un dossier ». Créez par exemple « À deux » dans Documents. Le carnet y range ensuite une copie chaque semaine, quand vous l’ouvrez, et garde les quatre dernières. Au-delà de 200 Mo de fichiers, c’est une fois par mois. Dans un dossier synchronisé avec votre espace en ligne, la copie est à l’abri sans rien faire.
+- **Restaurer** : même page, « Restaurer ». L’app montre d’abord ce qui va changer. Vous pouvez ne remettre que ce qui manque, ou revenir à l’état sauvegardé.
 - **Mot de passe oublié** : depuis l’appareil de l’autre, Réglages, « Lien de secours ».
 - **Téléphone perdu** : créez un « Lien de secours » depuis l’autre téléphone et choisissez un nouveau mot de passe. Le téléphone perdu est déconnecté en une heure au plus. Ce qu’il avait déjà gardé pour marcher sans réseau y reste, derrière son écran verrouillé : effacez-le aussi à distance avec Google ou Apple.
 - **Mettre à jour** : chaque envoi sur `main` vérifie, met la base à niveau et publie. L’app propose alors la nouvelle version.

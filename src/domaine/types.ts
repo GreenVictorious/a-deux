@@ -99,7 +99,7 @@ export type OperationContrat = {
 
 /** Ce que le domaine connaît : jamais d'accès réseau, uniquement des données. */
 export type Etat = {
-  espace: { id: string; nom: string; seq: number };
+  espace: { id: string; nom: string; seq: number; /** Dernière copie de secours, faite par l'un ou l'autre. */ sauvegarde_le?: string | null };
   moi: string;
   membres: Membre[];
   fiches: Map<string, FicheBrute>;

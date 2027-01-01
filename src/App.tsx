@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
-import { CalendarHeart, CircleEllipsis, Euro, Eye, FolderOpen, Globe, History, Inbox, ListChecks, Palette, Search, Settings, Sparkles, Store, Sun, Users } from 'lucide-react';
+import { CalendarHeart, CircleEllipsis, DatabaseBackup, Euro, Eye, FolderOpen, Globe, History, Inbox, ListChecks, Palette, Search, Settings, Sparkles, Store, Sun, Users } from 'lucide-react';
 import { accueillir, fermer, marquerVu, ouvrir, quitter, useEtat, useStatut } from './donnees/carnet.ts';
+import { copierSiBesoin, retrouverDossier } from './donnees/copies.ts';
 import { recommencerDemo, transportDemo } from './donnees/demo.ts';
 import { configure, personneConnue, sb, transportSupabase, type Personne } from './donnees/supabase.ts';
 import { arrivees } from './domaine/alertes.ts';
@@ -37,6 +38,7 @@ const ROUTES: Record<string, React.ComponentType> = {
   'jour-j': page(() => import('./pages/jour-j.tsx'), 'JourJ'),
   assistants: page(() => import('./pages/assistants.tsx'), 'Assistants'),
   historique: page(() => import('./pages/plus.tsx'), 'Historique'),
+  sauvegarde: page(() => import('./pages/sauvegarde.tsx'), 'Sauvegarde'),
   reglages: page(() => import('./pages/reglages.tsx'), 'Reglages'),
 };
 /** Une page qui ne s'ouvre pas laisse la navigation en place, dit pourquoi et propose la suite. */
@@ -77,7 +79,7 @@ export function App() {
 const PRINCIPALES: [string, string, ReactNode][] = [['', 'Aujourd’hui', <Sun key="1" />], ['decider', 'À décider', null], ['invites', 'Invités', <Users key="3" />], ['budget', 'Budget', <Euro key="4" />], ['plus', 'Plus', <CircleEllipsis key="5" />]];
 const AUTRES: [string, string, ReactNode][] = [
   ['prestataires', 'Prestataires', <Store key="b" />], ['rechercher', 'Recherche en ligne', <Globe key="a" />], ['style', 'Notre style', <Palette key="c" />], ['taches', 'Tâches', <ListChecks key="d" />], ['semaine', 'Point de la semaine', <Eye key="e" />],
-  ['a-classer', 'À classer', <Inbox key="f" />], ['documents', 'Documents', <FolderOpen key="g" />], ['jour-j', 'Jour J', <CalendarHeart key="h" />], ['assistants', 'Assistants', <Sparkles key="i" />], ['historique', 'Historique', <History key="j" />], ['reglages', 'Réglages', <Settings key="k" />],
+  ['a-classer', 'À classer', <Inbox key="f" />], ['documents', 'Documents', <FolderOpen key="g" />], ['jour-j', 'Jour J', <CalendarHeart key="h" />], ['assistants', 'Assistants', <Sparkles key="i" />], ['historique', 'Historique', <History key="j" />], ['sauvegarde', 'Sauvegarde', <DatabaseBackup key="l" />], ['reglages', 'Réglages', <Settings key="k" />],
 ];
 function Navigation({ onAjouter }: { onAjouter: () => void }) {
   const e = useEtat(); const { duo } = useStatut(); const r = useRoute(); const ici = r.chemin[0] ?? ''; const avis = attendentUnAvis(e, duo).length; const boite = toutes(e, 'idee').filter((i) => (i.data.statut ?? 'a_classer') === 'a_classer').length + e.propositions.filter((p) => p.statut === 'en_attente').length;
@@ -139,6 +141,9 @@ function Carnet({ demo }: { demo?: { profil: Profil; changer: (p: Profil) => voi
     if (!s.pret || !e.espace.seq) return; const avant = repere.current; repere.current = { moi: e.moi, seq: e.espace.seq }; if (demo || avant?.moi !== e.moi || avant.seq >= e.espace.seq) return;
     const a = arrivees(e, avant.seq, s.duo); if (a && (a.lien === '#/' || a.lien.split('/')[1] !== r.chemin[0])) annoncer(a.texte, { libelle: 'Voir', faire: () => aller(a.lien) });
   }, [e.espace.seq, e.moi, s.pret]); // eslint-disable-line
+  // La copie automatique, si un dossier a été choisi sur cet ordinateur. Elle attend que tout soit calme et enregistré.
+  useEffect(() => { if (s.pret && e.moi) void retrouverDossier(); }, [s.pret, e.moi]);
+  useEffect(() => { if (!s.pret || !s.enLigne || s.attente) return; const t = setTimeout(() => void copierSiBesoin(), 6000); return () => clearTimeout(t); }, [s.pret, s.enLigne, s.attente, s.derniere]);
   useEffect(() => surDemande(() => chercher(true)), []); useClavier(() => chercher(true), () => ajouter(true), !!p);
   if (!s.pret) return <div className="ouverture"><Monogramme taille={150} titre="À deux" />{!s.enLigne && <p>Le premier chargement demande une connexion.</p>}</div>;
   if (s.panne) return <div className="ouverture"><Monogramme taille={150} titre="À deux" /><p>{s.panne}</p><Bouton onClick={() => void quitter()}>Se déconnecter</Bouton></div>;

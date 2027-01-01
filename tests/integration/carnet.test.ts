@@ -112,6 +112,11 @@ describe('un tiers connecté mais sans droit', () => {
     expect((await c.laurent.sb.from('fiches').insert({ id: randomUUID(), espace_id: c.espace, type: 'idee', data: {}, seq: 1 })).error).toBeTruthy();
     expect((await c.laurent.sb.from('avis').update({ valeur: 'oui' }).neq('id', randomUUID())).error).toBeTruthy();
   });
+  it('la date de copie est commune aux deux, et fermée aux autres', async () => {
+    expect((await sync(c.rebecca)).espace.sauvegarde_le).toBeNull(); const avant = (await sync(c.rebecca)).espace.seq; expect((await c.laurent.sb.rpc('marquer_sauvegarde', { p_espace: c.espace })).error).toBeNull();
+    const e = (await sync(c.rebecca)).espace; expect(Date.now() - Date.parse(e.sauvegarde_le)).toBeLessThan(60_000); expect(e.seq).toBe(avant + 1);
+    expect((await c.tiers.sb.rpc('marquer_sauvegarde', { p_espace: c.espace })).error?.code).toBe('42501');
+  });
   it('les fichiers ne s’ouvrent qu’aux deux membres', async () => {
     const chemin = `${c.espace}/${randomUUID()}.txt`; const f = new Blob(['contrat'], { type: 'text/plain' });
     expect((await c.laurent.sb.storage.from('documents').upload(chemin, f)).error).toBeNull();

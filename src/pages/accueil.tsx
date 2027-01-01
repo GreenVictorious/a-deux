@@ -16,6 +16,7 @@ import { direAvecRetour } from '../ui/messages.ts';
 import { Photo } from '../ui/pieces.tsx';
 import { aller } from '../ui/route.ts';
 import { Temoin } from '../ui/synchro.tsx';
+import { RappelCopie } from '../ui/copies.tsx';
 
 export const DateMarge = ({ d, retard }: { d?: string | null; retard?: boolean }) => (d ? <time className={retard ? 'date-marge retard' : 'date-marge'} dateTime={d}><b>{jourNum(d)}</b><span>{moisCourt(d).replace('.', '')}</span></time> : null);
 export const Coche = ({ id, faite, titre }: { id: string; faite: boolean; titre: string }) => {
@@ -62,6 +63,7 @@ export function Accueil() {
 
       {nouveau.length > 0 && <Section titre="Depuis votre dernière visite"><Liste>{(tout ? nouveau : nouveau.slice(0, 4)).map((c) => <Ligne key={c.id} faible={c.annule} marge={<span className="heure-marge">{jourBref(c.quand)}</span>} titre={<><Prenom p={c.assistant ? moi : c.qui} />{c.assistant && ' (assistant)'} {c.phrase}</>} lien={c.lien} />)}</Liste>{nouveau.length > 4 && !tout && <div className="corps"><Bouton genre="texte" petit onClick={() => voirTout(true)}>Voir les {nouveau.length - 4} autres</Bouton></div>}</Section>}
 
+      <RappelCopie />
       <div className="acces corps">
         <a href="#/rechercher"><Search aria-hidden /><span>Chercher un prestataire</span><ArrowRight aria-hidden /></a>
         <a href="#/style"><Palette aria-hidden /><span>{toutes(e, 'planche').some((x) => x.data.statut === 'retenue') ? 'Nos inspirations' : 'Trouver notre style'}</span><ArrowRight aria-hidden /></a>

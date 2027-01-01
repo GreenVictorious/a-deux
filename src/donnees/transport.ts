@@ -2,7 +2,7 @@
 import type { AccesAssistant, Avis, Devoilement, EntreeJournal, FicheBrute, Membre, Proposition, VoteCache } from '../domaine/types.ts';
 
 export type Sync = {
-  espace: { id: string; nom: string; seq: number } | null;
+  espace: { id: string; nom: string; seq: number; sauvegarde_le?: string | null } | null;
   membres: Membre[]; fiches: FicheBrute[]; avis: Avis[]; votes_caches: VoteCache[]; devoilements: Devoilement[];
   journal: EntreeJournal[]; propositions: Proposition[]; acces: AccesAssistant[];
 };

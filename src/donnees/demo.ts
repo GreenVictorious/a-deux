@@ -14,7 +14,7 @@ import { ErreurServeur, type Sync, type Transport } from './transport.ts';
 const CLE = 'a-deux-demonstration-v1';
 const ID: Record<Profil, string> = { Rebecca: '00000000-0000-4000-8000-000000000001', Laurent: '00000000-0000-4000-8000-000000000002' };
 const ESPACE = '00000000-0000-4000-8000-0000000000ee';
-type Serveur = { seq: number; membres: Membre[]; fiches: Map<string, FicheBrute>; avis: Avis[]; devoilements: Devoilement[]; journal: EntreeJournal[]; operations: Record<string, { empreinte: string | null; recu: Recu }>; n: number };
+type Serveur = { seq: number; membres: Membre[]; fiches: Map<string, FicheBrute>; avis: Avis[]; devoilements: Devoilement[]; journal: EntreeJournal[]; operations: Record<string, { empreinte: string | null; recu: Recu }>; n: number; sauvegarde_le?: string };
 let s: Serveur | null = null;
 const fichiers = new Map<string, Blob>();
 const ecoutes = new Set<() => void>();
@@ -82,13 +82,14 @@ export function transportDemo(profil: Profil): Transport {
     if (nom === 'devoiler') { b.seq++; if (!b.devoilements.some((d) => d.groupe === a.p_groupe && d.auteur === moi)) b.devoilements.push({ groupe: a.p_groupe, auteur: moi, le: new Date().toISOString() }); change(); return devoile(a.p_groupe); }
     if (nom === 'marquer_vu') { b.membres = b.membres.map((m) => (m.user_id === moi ? { ...m, vu_seq: Math.max(m.vu_seq, a.p_seq) } : m)); garder(); return null; }
     if (nom === 'choisir_encre') { b.seq++; b.membres = b.membres.map((m) => (m.user_id === moi ? { ...m, encre: a.p_encre } : m)); change(); return null; }
+    if (nom === 'marquer_sauvegarde') { b.seq++; b.sauvegarde_le = new Date().toISOString(); change(); return null; }
     throw new ErreurServeur('Indisponible dans la démonstration');
   };
   return {
     genre: 'demo', moi, email: '',
     async synchroniser(): Promise<Sync> {
       return structuredClone({
-        espace: { id: ESPACE, nom: 'Démonstration', seq: b.seq }, membres: b.membres, fiches: [...b.fiches.values()],
+        espace: { id: ESPACE, nom: 'Démonstration', seq: b.seq, sauvegarde_le: b.sauvegarde_le ?? null }, membres: b.membres, fiches: [...b.fiches.values()],
         avis: b.avis.filter((x) => x.auteur === moi || devoile(x.groupe)), votes_caches: b.avis.filter((x) => x.auteur !== moi && !devoile(x.groupe)).map((x) => ({ sujet_id: x.sujet_id, option: x.option, auteur: x.auteur, groupe: x.groupe! })),
         devoilements: b.devoilements, journal: b.journal.slice(-400), propositions: [], acces: [],
       });

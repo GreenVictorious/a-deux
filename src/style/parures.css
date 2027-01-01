@@ -33,3 +33,6 @@
 /* ── Une planche dans le thème ── */
 .piste { display: grid; gap: 14px; } .piste > div:last-child { display: grid; gap: 12px; justify-items: start; align-content: center; } .piste p { text-wrap: pretty; max-width: 46ch; } .piste .affiche { box-shadow: 0 0 0 1px var(--ligne-forte); }
 @media (min-width: 700px) { .piste { grid-template-columns: minmax(260px, 360px) 1fr; gap: 26px; } }
+
+/* ── Sauvegarde ── */
+.copie-tete { padding-top: 22px; } .copie-tete .actions .bouton { min-height: 54px; padding-inline: 26px; font-size: 1.08rem; } .copie-date { font: 480 1.75rem/1.2 var(--titre); } .rappel-copie .actions { align-items: center; }
